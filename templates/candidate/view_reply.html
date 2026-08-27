@@ -1,0 +1,908 @@
+{% extends "candidate/index.html" %}
+
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Complaints | InterviewPro</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-light: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-danger: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #FFFFFF 0%, #B0B0FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: #B0B0FF;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .stats-card {
+            background: var(--gradient-primary);
+            padding: 20px 30px;
+            border-radius: 16px;
+            text-align: center;
+            box-shadow: var(--shadow-md);
+        }
+
+        .stats-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: white;
+            margin-bottom: 5px;
+        }
+
+        .stats-label {
+            font-size: 1rem;
+            color: rgba(255, 255, 255, 0.9);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+            overflow: hidden;
+        }
+
+        /* Modern Table */
+        .modern-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+            border-radius: 16px;
+            overflow: hidden;
+        }
+
+        .modern-table thead {
+            background: var(--gradient-primary);
+        }
+
+        .modern-table th {
+            color: white;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            padding: 20px 15px;
+            text-align: left;
+            font-size: 0.9rem;
+            border: none;
+        }
+
+        .modern-table tbody tr {
+            background: rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .modern-table tbody tr:nth-child(even) {
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .modern-table tbody tr:hover {
+            background: rgba(108, 99, 255, 0.1);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .modern-table td {
+            color: #FFFFFF;
+            padding: 18px 15px;
+            border: none;
+            font-size: 0.95rem;
+        }
+
+        /* Status Badges */
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: #F59E0B;
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-replied {
+            background: rgba(74, 222, 128, 0.2);
+            color: #4ADE80;
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .status-resolved {
+            background: rgba(59, 130, 246, 0.2);
+            color: #3B82F6;
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        /* Complaint Cards (Mobile View) */
+        .complaint-cards {
+            display: none;
+            grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .complaint-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-sm);
+            transition: all 0.3s ease;
+        }
+
+        .complaint-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .card-serial {
+            background: var(--gradient-primary);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1rem;
+        }
+
+        .card-status {
+            margin-left: 15px;
+        }
+
+        .card-content {
+            margin-bottom: 25px;
+        }
+
+        .complaint-text {
+            color: #FFFFFF;
+            line-height: 1.6;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 12px;
+            border-left: 3px solid var(--primary-color);
+        }
+
+        .card-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .detail-item {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .detail-label {
+            color: #B0B0FF;
+            font-size: 0.85rem;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .detail-value {
+            color: #FFFFFF;
+            font-size: 1rem;
+            font-weight: 500;
+        }
+
+        .reply-section {
+            background: rgba(74, 222, 128, 0.1);
+            border-radius: 12px;
+            padding: 20px;
+            border-left: 3px solid var(--success-color);
+        }
+
+        .reply-label {
+            color: #4ADE80;
+            font-weight: 600;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .reply-label i {
+            font-size: 1.1rem;
+        }
+
+        .reply-text {
+            color: #FFFFFF;
+            line-height: 1.6;
+            margin-bottom: 15px;
+        }
+
+        .reply-date {
+            color: #B0B0FF;
+            font-size: 0.85rem;
+            text-align: right;
+            font-style: italic;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #B0B0FF;
+        }
+
+        .empty-icon {
+            font-size: 72px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .empty-state h3 {
+            color: #FFFFFF;
+            margin-bottom: 15px;
+            font-size: 1.8rem;
+        }
+
+        .empty-state p {
+            color: #B0B0FF;
+            font-size: 1.1rem;
+            margin-bottom: 30px;
+        }
+
+        .btn-new-complaint {
+            background: var(--gradient-primary);
+            color: white;
+            padding: 14px 32px;
+            border-radius: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-new-complaint:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.9rem;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-view {
+            background: rgba(108, 99, 255, 0.2);
+            color: #6C63FF;
+            border: 1px solid rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-view:hover {
+            background: var(--gradient-qual);
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 992px) {
+            .page-header {
+                flex-direction: column;
+                gap: 25px;
+                text-align: center;
+            }
+
+            .complaint-cards {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .page-header {
+                padding: 30px 20px;
+            }
+
+            .page-title h1 {
+                font-size: 2rem;
+            }
+
+            .modern-table {
+                display: none;
+            }
+
+            .complaint-cards {
+                display: grid;
+            }
+
+            .table-container {
+                padding: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header {
+                padding: 25px 15px;
+            }
+
+            .page-title h1 {
+                font-size: 1.6rem;
+            }
+
+            .stats-card {
+                padding: 15px 20px;
+            }
+
+            .stats-number {
+                font-size: 2rem;
+            }
+
+            .complaint-card {
+                padding: 20px;
+            }
+
+            .card-details {
+                grid-template-columns: 1fr;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+
+        /* Animation for table rows and cards */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modern-table tbody tr {
+            animation: fadeIn 0.3s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .modern-table tbody tr:nth-child(1) { animation-delay: 0.05s; }
+        .modern-table tbody tr:nth-child(2) { animation-delay: 0.1s; }
+        .modern-table tbody tr:nth-child(3) { animation-delay: 0.15s; }
+        .modern-table tbody tr:nth-child(4) { animation-delay: 0.2s; }
+        .modern-table tbody tr:nth-child(5) { animation-delay: 0.25s; }
+        .modern-table tbody tr:nth-child(6) { animation-delay: 0.3s; }
+
+        .complaint-card {
+            animation: fadeIn 0.4s ease-out;
+            animation-fill-mode: both;
+        }
+
+        .complaint-card:nth-child(1) { animation-delay: 0.1s; }
+        .complaint-card:nth-child(2) { animation-delay: 0.2s; }
+        .complaint-card:nth-child(3) { animation-delay: 0.3s; }
+        .complaint-card:nth-child(4) { animation-delay: 0.4s; }
+        .complaint-card:nth-child(5) { animation-delay: 0.5s; }
+        .complaint-card:nth-child(6) { animation-delay: 0.6s; }
+
+        /* Filter Tabs */
+        .filter-tabs {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+        }
+
+        .filter-tab {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #B0B0FF;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .filter-tab:hover {
+            background: rgba(255, 255, 255, 0.1);
+            transform: translateY(-2px);
+        }
+
+        .filter-tab.active {
+            background: var(--gradient-primary);
+            color: white;
+            border-color: transparent;
+        }
+
+        /* Loading Animation */
+        .loading-spinner {
+            display: none;
+            text-align: center;
+            padding: 40px;
+        }
+
+        .loading-spinner i {
+            font-size: 2rem;
+            color: var(--primary-color);
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>My Complaints</h1>
+                <p>Track all your submitted complaints and their status</p>
+            </div>
+
+            <div class="stats-card">
+                <div class="stats-number">{{ data|length }}</div>
+                <div class="stats-label">Total Complaints</div>
+            </div>
+        </div>
+
+        <!-- Table Container -->
+        <div class="table-container">
+            <!-- Filter Tabs -->
+            <div class="filter-tabs" id="filterTabs">
+                <div class="filter-tab active" data-filter="all">All Complaints</div>
+                <div class="filter-tab" data-filter="pending">Pending</div>
+                <div class="filter-tab" data-filter="replied">Replied</div>
+            </div>
+
+            <!-- Loading Spinner -->
+            <div class="loading-spinner" id="loadingSpinner">
+                <i class="fas fa-spinner"></i>
+            </div>
+
+            {% if data %}
+                <!-- Desktop Table View -->
+                <table class="modern-table">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Complaint</th>
+                            <th>Date</th>
+                            <th>Status</th>
+                            <th>Reply</th>
+                            <th>Reply Date</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for i in data %}
+                        <tr class="complaint-row"
+                            data-status="{% if i.reply %}replied{% else %}pending{% endif %}">
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <div class="complaint-text-preview">
+                                    {{ i.complaint_des|truncatechars:100 }}
+                                    {% if i.complaint_des|length > 100 %}
+                                    <span class="read-more" style="color: var(--primary-color); cursor: pointer; font-size: 0.9rem;">Read more</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td>{{ i.date }}</td>
+                            <td>
+                                {% if i.reply %}
+                                <span class="status-badge status-replied">
+                                    <i class="fas fa-check-circle"></i> Replied
+                                </span>
+                                {% else %}
+                                <span class="status-badge status-pending">
+                                    <i class="fas fa-clock"></i> Pending
+                                </span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if i.reply %}
+                                {{ i.reply|truncatechars:80 }}
+                                {% else %}
+                                <span style="color: #B0B0FF; font-style: italic;">Awaiting response</span>
+                                {% endif %}
+                            </td>
+                            <td>
+                                {% if i.replydate %}
+                                {{ i.replydate }}
+                                {% else %}
+                                <span style="color: #B0B0FF; font-style: italic;">-</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+
+                <!-- Mobile Card View -->
+                <div class="complaint-cards" id="complaintCards">
+                    {% for i in data %}
+                    <div class="complaint-card"
+                         data-status="{% if i.reply %}replied{% else %}pending{% endif %}">
+                        <div class="card-header">
+                            <div class="card-serial">{{ forloop.counter }}</div>
+                            <div class="card-status">
+                                {% if i.reply %}
+                                <span class="status-badge status-replied">
+                                    <i class="fas fa-check-circle"></i> Replied
+                                </span>
+                                {% else %}
+                                <span class="status-badge status-pending">
+                                    <i class="fas fa-clock"></i> Pending
+                                </span>
+                                {% endif %}
+                            </div>
+                        </div>
+
+                        <div class="card-content">
+                            <div class="complaint-text">
+                                {{ i.complaint_des }}
+                            </div>
+
+                            <div class="card-details">
+                                <div class="detail-item">
+                                    <span class="detail-label">Submitted Date</span>
+                                    <span class="detail-value">{{ i.date }}</span>
+                                </div>
+
+                                <div class="detail-item">
+                                    <span class="detail-label">Status</span>
+                                    <span class="detail-value">
+                                        {% if i.reply %}Replied{% else %}Pending{% endif %}
+                                    </span>
+                                </div>
+                            </div>
+
+                            {% if i.reply %}
+                            <div class="reply-section">
+                                <div class="reply-label">
+                                    <i class="fas fa-reply"></i>
+                                    Admin Reply
+                                </div>
+                                <div class="reply-text">
+                                    {{ i.reply }}
+                                </div>
+                                <div class="reply-date">
+                                    Replied on: {{ i.replydate }}
+                                </div>
+                            </div>
+                            {% else %}
+                            <div class="reply-section" style="background: rgba(245, 158, 11, 0.1); border-left-color: #F59E0B;">
+                                <div class="reply-label" style="color: #F59E0B;">
+                                    <i class="fas fa-clock"></i>
+                                    Status Update
+                                </div>
+                                <div class="reply-text">
+                                    Your complaint is being reviewed. Our team will respond within 24-48 hours.
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+
+            {% else %}
+                <!-- Empty State -->
+                <div class="empty-state">
+                    <div class="empty-icon">
+                        <i class="fas fa-comments"></i>
+                    </div>
+                    <h3>No Complaints Yet</h3>
+                    <p>You haven't submitted any complaints yet. If you have any issues or concerns, feel free to submit a complaint.</p>
+                    <a href="/send_complaint" class="btn-new-complaint">
+                        <i class="fas fa-plus-circle"></i>
+                        Submit New Complaint
+                    </a>
+                </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Filter functionality
+            const filterTabs = document.querySelectorAll('.filter-tab');
+            const complaintRows = document.querySelectorAll('.complaint-row');
+            const complaintCards = document.querySelectorAll('.complaint-card');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+
+            filterTabs.forEach(tab => {
+                tab.addEventListener('click', function() {
+                    const filterValue = this.getAttribute('data-filter');
+
+                    // Update active tab
+                    filterTabs.forEach(t => t.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Show loading spinner
+                    if (loadingSpinner) {
+                        loadingSpinner.style.display = 'block';
+                        setTimeout(() => {
+                            loadingSpinner.style.display = 'none';
+                            filterComplaints(filterValue);
+                        }, 300);
+                    } else {
+                        filterComplaints(filterValue);
+                    }
+                });
+            });
+
+            function filterComplaints(filter) {
+                let visibleCount = 0;
+
+                // Filter table rows
+                complaintRows.forEach(row => {
+                    const status = row.getAttribute('data-status');
+                    if (filter === 'all' || status === filter) {
+                        row.style.display = '';
+                        visibleCount++;
+                    } else {
+                        row.style.display = 'none';
+                    }
+                });
+
+                // Filter cards
+                complaintCards.forEach(card => {
+                    const status = card.getAttribute('data-status');
+                    if (filter === 'all' || status === filter) {
+                        card.style.display = '';
+                        visibleCount++;
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+
+                // Show empty state if no items
+                const emptyState = document.querySelector('.empty-state');
+                const tableContainer = document.querySelector('.table-container');
+
+                if (visibleCount === 0 && !emptyState) {
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'empty-state';
+                    emptyDiv.innerHTML = `
+                        <div class="empty-icon">
+                            <i class="fas fa-filter"></i>
+                        </div>
+                        <h3>No matching complaints</h3>
+                        <p>No complaints match the selected filter.</p>
+                        <div class="filter-tab active" style="display: inline-block; margin-top: 20px;" onclick="resetFilter()">
+                            Show All Complaints
+                        </div>
+                    `;
+                    tableContainer.appendChild(emptyDiv);
+                } else if (emptyState && visibleCount > 0) {
+                    emptyState.remove();
+                }
+            }
+
+            // Read more functionality for table view
+            const readMoreLinks = document.querySelectorAll('.read-more');
+            readMoreLinks.forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const preview = this.parentElement;
+                    const fullText = this.parentElement.parentElement.nextElementSibling;
+                    if (fullText && fullText.classList.contains('full-text')) {
+                        preview.style.display = 'none';
+                        fullText.style.display = 'block';
+                    }
+                });
+            });
+
+            // Add hover effects
+            const tableRows = document.querySelectorAll('.modern-table tbody tr');
+            tableRows.forEach(row => {
+                row.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-2px)';
+                });
+
+                row.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0)';
+                });
+            });
+
+            // Add click effects to cards
+            const cards = document.querySelectorAll('.complaint-card');
+            cards.forEach(card => {
+                card.addEventListener('mousedown', function() {
+                    this.style.transform = 'scale(0.99)';
+                });
+
+                card.addEventListener('mouseup', function() {
+                    this.style.transform = 'scale(1)';
+                });
+
+                card.addEventListener('mouseleave', function() {
+                    this.style.transform = 'scale(1)';
+                });
+            });
+
+            // Animate stats number
+            const statsNumber = document.querySelector('.stats-number');
+            if (statsNumber) {
+                const count = parseInt(statsNumber.textContent);
+                let current = 0;
+                const increment = Math.ceil(count / 30);
+                const timer = setInterval(() => {
+                    current += increment;
+                    if (current >= count) {
+                        current = count;
+                        clearInterval(timer);
+                    }
+                    statsNumber.textContent = current;
+                }, 30);
+            }
+
+            // Reset filter function (for empty state)
+            window.resetFilter = function() {
+                filterTabs.forEach(t => t.classList.remove('active'));
+                filterTabs[0].classList.add('active');
+                filterComplaints('all');
+            };
+
+            // Auto-expand long complaint texts in cards on hover
+            cards.forEach(card => {
+                const complaintText = card.querySelector('.complaint-text');
+                if (complaintText && complaintText.textContent.length > 300) {
+                    card.addEventListener('mouseenter', function() {
+                        complaintText.style.maxHeight = 'none';
+                        complaintText.style.overflow = 'visible';
+                    });
+
+                    card.addEventListener('mouseleave', function() {
+                        complaintText.style.maxHeight = '150px';
+                        complaintText.style.overflow = 'hidden';
+                    });
+                }
+            });
+        });
+
+        // Handle page load animations
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

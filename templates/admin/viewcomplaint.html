@@ -1,0 +1,838 @@
+{% extends "admin/index.html" %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Complaint Management | InterviewPro Admin</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-danger: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: var(--gradient-primary);
+            border: none;
+        }
+
+        /* Stats Cards */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+        }
+
+        .stat-icon {
+            font-size: 2rem;
+            margin-bottom: 10px;
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card.pending .stat-number {
+            color: var(--warning-color);
+        }
+
+        .stat-card.resolved .stat-number {
+            color: var(--success-color);
+        }
+
+        .stat-card.total .stat-number {
+            color: var(--primary-color);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+        }
+
+        .filter-input, .filter-select {
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(108, 99, 255, 0.2);
+        }
+
+        .filter-select option {
+            background: var(--dark-color);
+            color: white;
+        }
+
+        /* Table Container */
+        .table-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .table-search {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 12px 20px 12px 45px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Table Styles */
+        .complaints-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .complaints-table thead th {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 18px 15px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .complaints-table tbody td {
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            vertical-align: middle;
+        }
+
+        .complaints-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .complaints-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateX(5px);
+        }
+
+        /* Complaint Info Cell */
+        .complaint-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .complaint-desc {
+            font-size: 14px;
+            line-height: 1.5;
+            color: rgba(255, 255, 255, 0.9);
+        }
+
+        /* Student Info Cell */
+        .student-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .student-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .student-details h4 {
+            color: white;
+            margin-bottom: 3px;
+            font-size: 15px;
+        }
+
+        .student-details p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-resolved {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success-color);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        /* Date Styling */
+        .date-info {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .date-label {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .date-value {
+            font-size: 14px;
+            color: white;
+            font-weight: 500;
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-reply {
+            background: rgba(108, 99, 255, 0.2);
+            color: var(--primary-color);
+            border: 1px solid rgba(108, 99, 255, 0.3);
+        }
+
+        .btn-reply:hover {
+            background: rgba(108, 99, 255, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-view {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info-color);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-view:hover {
+            background: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Reply Section */
+        .reply-section {
+            margin-top: 10px;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 10px;
+            border-left: 3px solid var(--success-color);
+        }
+
+        .reply-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .reply-label {
+            font-size: 12px;
+            color: var(--success-color);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .reply-date {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .reply-content {
+            color: rgba(255, 255, 255, 0.9);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .page-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 992px) {
+            .complaints-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .complaints-table thead th {
+                min-width: 150px;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .student-info {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+            
+            .student-avatar {
+                width: 35px;
+                height: 35px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Complaint Management</h1>
+                <p>Review and respond to student complaints</p>
+            </div>
+            
+            <div class="page-actions">
+                <a href="/admin_dashboard" class="action-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+                <a href="#" class="action-btn primary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </a>
+            </div>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card total">
+                <div class="stat-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <div class="stat-number">{{ data|length }}</div>
+                <div class="stat-label">Total Complaints</div>
+            </div>
+            
+            <div class="stat-card pending">
+                <div class="stat-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="stat-number">{{ pending_count }}</div>
+                <div class="stat-label">Pending Replies</div>
+            </div>
+            
+            <div class="stat-card resolved">
+                <div class="stat-icon">
+                    <i class="fas fa-check-circle"></i>
+                </div>
+                <div class="stat-number">{{ resolved_count }}</div>
+                <div class="stat-label">Resolved</div>
+            </div>
+        </div>
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Search Complaints</label>
+                    <div class="table-search">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" id="searchInput" placeholder="Search complaint or student...">
+                    </div>
+                </div>
+                
+                {% comment %} <div class="filter-group">
+                    <label class="filter-label">Status Filter</label>
+                    <select class="filter-select" id="statusFilter">
+                        <option value="all">All Status</option>
+                        <option value="pending">Pending</option>
+                        <option value="resolved">Resolved</option>
+                    </select>
+                </div> {% endcomment %}
+                
+                <div class="filter-group">
+                    <label class="filter-label">Date Range</label>
+                    <input type="date" class="filter-input" id="dateFilter">
+                </div>
+            </div>
+        </div>
+
+        <!-- Complaints Table -->
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Student Complaints</h3>
+                <div class="table-actions">
+                    <span class="filter-label">Showing {{ data|length }} complaints</span>
+                </div>
+            </div>
+            
+            {% if data %}
+            <div class="table-responsive">
+                <table class="complaints-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 60px;">#</th>
+                            <th style="min-width: 300px;">Complaint Details</th>
+                            <th style="min-width: 200px;">Student Information</th>
+                            <th style="min-width: 120px;">Status</th>
+                            <th style="min-width: 150px;">Date</th>
+                            <th style="min-width: 200px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="complaintsTableBody">
+                        {% for i in data %}
+                        <tr class="complaint-row" data-status="{% if i.reply == 'pending' %}pending{% else %}resolved{% endif %}" data-date="{{ i.date|date:'Y-m-d' }}">
+                            <td class="animate__animated animate__fadeIn" style="animation-delay: {{ forloop.counter0|add:0.1 }}s;">
+                                {{ forloop.counter }}
+                            </td>
+                            <td class="animate__animated animate__fadeIn" style="animation-delay: {{ forloop.counter0|add:0.2 }}s;">
+                                <div class="complaint-info">
+                                    <div class="complaint-desc">
+                                        {{ i.complaint_des }}
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="animate__animated animate__fadeIn" style="animation-delay: {{ forloop.counter0|add:0.3 }}s;">
+                                <div class="student-info">
+                                    <div class="student-avatar">
+                                        <i class="fas fa-user-graduate"></i>
+                                    </div>
+                                    <div class="student-details">
+                                        <h4>{{ i.STUDENT.first_name }} {{ i.STUDENT.last_name|default:"" }}</h4>
+                                        <p>ID: {{ i.STUDENT.id|default:"N/A" }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td class="animate__animated animate__fadeIn" style="animation-delay: {{ forloop.counter0|add:0.4 }}s;">
+                                {% if i.reply == 'pending' %}
+                                <span class="status-badge status-pending">Pending</span>
+                                {% else %}
+                                <span class="status-badge status-resolved">Resolved</span>
+                                {% endif %}
+                            </td>
+                            <td class="animate__animated animate__fadeIn" style="animation-delay: {{ forloop.counter0|add:0.5 }}s;">
+                                <div class="date-info">
+                                    <span class="date-label">Submitted:</span>
+                                    <span class="date-value">{{ i.date }}</span>
+                                    {% if i.replydate %}
+                                    <span class="date-label">Replied:</span>
+                                    <span class="date-value">{{ i.replydate }}</span>
+                                    {% endif %}
+                                </div>
+                            </td>
+                            <td class="animate__animated animate__fadeIn" style="animation-delay: {{ forloop.counter0|add:0.6 }}s;">
+                                <div class="action-buttons">
+                                    {% if i.reply == 'pending' %}
+                                    <a href="/sendreply/{{ i.id }}#abc" 
+                                       class="btn btn-reply"
+                                       title="Send Reply">
+                                        <i class="fas fa-reply"></i>
+                                        Reply
+                                    </a>
+                                    {% else %}
+                                    <div class="reply-section">
+                                        <div class="reply-header">
+                                            <span class="reply-label">Admin Reply</span>
+                                            <span class="reply-date">{{ i.replydate }}</span>
+                                        </div>
+                                        <div class="reply-content">
+                                            {{ i.reply }}
+                                        </div>
+                                    </div>
+                                    {% endif %}
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-comments-slash"></i>
+                </div>
+                <h3>No Complaints Found</h3>
+                <p>There are no student complaints to display at the moment.</p>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const statusFilter = document.getElementById('statusFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const complaintsTableBody = document.getElementById('complaintsTableBody');
+        const complaintRows = document.querySelectorAll('.complaint-row');
+        const refreshBtn = document.getElementById('refreshBtn');
+        
+        // Filter Table Functionality
+        function filterTable() {
+            const searchTerm = searchInput.value.toLowerCase();
+            const status = statusFilter.value;
+            const date = dateFilter.value;
+            
+            complaintRows.forEach(row => {
+                const complaintText = row.querySelector('.complaint-desc').textContent.toLowerCase();
+                const studentName = row.querySelector('.student-details h4').textContent.toLowerCase();
+                const rowStatus = row.dataset.status;
+                const rowDate = row.dataset.date;
+                
+                const matchesSearch = complaintText.includes(searchTerm) || studentName.includes(searchTerm);
+                const matchesStatus = status === 'all' || rowStatus === status;
+                const matchesDate = !date || rowDate === date;
+                
+                if (matchesSearch && matchesStatus && matchesDate) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // Event Listeners
+        searchInput.addEventListener('input', filterTable);
+        statusFilter.addEventListener('change', filterTable);
+        dateFilter.addEventListener('change', filterTable);
+        
+        // Refresh Button
+        refreshBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+            
+            setTimeout(() => {
+                window.location.reload();
+            }, 500);
+        });
+        
+        // Add hover effects
+        complaintRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'rgba(108, 99, 255, 0.05)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '';
+            });
+        });
+        
+        // Initialize date filter with today's date
+        dateFilter.valueAsDate = new Date();
+        
+        // Add animation to stats cards
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('animate__animated', 'animate__fadeInUp');
+        });
+        
+        // Auto-scroll to anchor if present in URL
+        window.addEventListener('load', function() {
+            if (window.location.hash) {
+                const element = document.querySelector(window.location.hash);
+                if (element) {
+                    setTimeout(() => {
+                        element.scrollIntoView({ behavior: 'smooth' });
+                    }, 500);
+                }
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

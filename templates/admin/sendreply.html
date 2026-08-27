@@ -1,0 +1,509 @@
+{% extends "admin/index.html" %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Send Reply | InterviewPro Admin</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+            {% comment %} display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px; {% endcomment %}
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 900px;
+            margin: 0 auto;
+        }
+
+        /* Back Navigation */
+        .back-nav {
+            margin-bottom: 30px;
+        }
+
+        .back-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .back-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Main Card */
+        .reply-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 25px;
+            padding: 40px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            backdrop-filter: blur(20px);
+        }
+
+        .card-header {
+            text-align: center;
+            margin-bottom: 40px;
+        }
+
+        .card-icon {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+            font-size: 32px;
+            color: white;
+        }
+
+        .card-header h1 {
+            font-size: 2.2rem;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .card-header p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Complaint Preview */
+        .complaint-preview {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--warning-color);
+        }
+
+        .preview-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .preview-icon {
+            color: var(--warning-color);
+            font-size: 18px;
+        }
+
+        .preview-header h3 {
+            color: white;
+            font-size: 1.2rem;
+        }
+
+        .complaint-content {
+            color: rgba(255, 255, 255, 0.9);
+            line-height: 1.6;
+            font-size: 15px;
+            padding-left: 30px;
+            border-left: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        /* Form Styles */
+        .reply-form {
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            color: rgba(255, 255, 255, 0.9);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .form-label span {
+            color: var(--secondary-color);
+            margin-left: 4px;
+        }
+
+        .form-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 15px;
+            color: white;
+            font-family: 'Inter', sans-serif;
+            font-size: 15px;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s ease;
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(108, 99, 255, 0.2);
+        }
+
+        .form-textarea::placeholder {
+            color: rgba(255, 255, 255, 0.4);
+        }
+
+        /* Character Counter */
+        .char-counter {
+            text-align: right;
+            margin-top: 10px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 14px;
+        }
+
+        .char-counter.warning {
+            color: var(--warning-color);
+        }
+
+        .char-counter.danger {
+            color: var(--danger-color);
+        }
+
+        /* Form Actions */
+        .form-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 16px 35px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+            min-width: 180px;
+            justify-content: center;
+        }
+
+        .btn-submit {
+            background: var(--gradient-success);
+            color: white;
+            flex: 1;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(74, 222, 128, 0.3);
+        }
+
+        .btn-submit:active {
+            transform: translateY(0);
+        }
+
+        .btn-cancel {
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: rgba(255, 255, 255, 0.12);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            body {
+                padding: 15px;
+            }
+            
+            .reply-card {
+                padding: 25px;
+            }
+            
+            .card-header h1 {
+                font-size: 1.8rem;
+            }
+            
+            .form-actions {
+                flex-direction: column;
+            }
+            
+            .btn {
+                width: 100%;
+            }
+            
+            .complaint-content {
+                padding-left: 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .reply-card {
+                padding: 20px;
+            }
+            
+            .card-header h1 {
+                font-size: 1.6rem;
+            }
+            
+            .card-icon {
+                width: 60px;
+                height: 60px;
+                font-size: 24px;
+            }
+            
+            .form-textarea {
+                min-height: 150px;
+                padding: 15px;
+            }
+        }
+
+        /* Animation */
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .card-icon {
+            animation: float 3s ease-in-out infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Back Navigation -->
+        <div class="back-nav animate__animated animate__fadeInDown">
+            <a href="/viewcomplaints_admin" class="back-btn">
+                <i class="fas fa-arrow-left"></i>
+                Back to Complaints
+            </a>
+        </div>
+
+        <!-- Main Reply Card -->
+        <div class="reply-card animate__animated animate__fadeInUp">
+            <!-- Card Header -->
+            <div class="card-header">
+                <div class="card-icon">
+                    <i class="fas fa-reply"></i>
+                </div>
+                <h1>Send Reply</h1>
+                <p>Carefully craft your response to address the student's concern. Your reply will be sent directly to the student.</p>
+            </div>
+
+            <!-- Complaint Preview -->
+            <div class="complaint-preview animate__animated animate__fadeIn" style="animation-delay: 0.2s;">
+                <div class="preview-header">
+                    <i class="fas fa-exclamation-circle preview-icon"></i>
+                    <h3>Complaint Preview</h3>
+                </div>
+                <div class="complaint-content">
+                    {% if complaint %}
+                        {{ complaint.complaint_des }}
+                    {% else %}
+                        Original complaint text will appear here...
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Reply Form -->
+            <form id="form1" name="form1" method="post" action="/sendreplypost/{{ id }}" class="reply-form">
+                {% csrf_token %}
+                
+                <div class="form-group animate__animated animate__fadeIn" style="animation-delay: 0.4s;">
+                    <label for="textarea" class="form-label">
+                        Your Reply <span>*</span>
+                    </label>
+                    <textarea 
+                        name="textarea" 
+                        id="textarea" 
+                        cols="45" 
+                        rows="5" 
+                        class="form-textarea" 
+                        placeholder="Type your response here... Be clear, professional, and address all concerns raised in the complaint."
+                        required
+                        maxlength="1000"
+                    ></textarea>
+                    <div class="char-counter" id="charCounter">
+                        <span id="charCount">0</span>/1000 characters
+                    </div>
+                </div>
+
+                <div class="form-actions animate__animated animate__fadeIn" style="animation-delay: 0.6s;">
+                    <a href="/viewcomplaints_admin" class="btn btn-cancel">
+                        <i class="fas fa-times"></i>
+                        Cancel
+                    </a>
+                    <button type="submit" name="send" id="send" class="btn btn-submit">
+                        <i class="fas fa-paper-plane"></i>
+                        Send Reply
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Character Counter
+        const textarea = document.getElementById('textarea');
+        const charCounter = document.getElementById('charCounter');
+        const charCount = document.getElementById('charCount');
+        
+        textarea.addEventListener('input', function() {
+            const length = this.value.length;
+            charCount.textContent = length;
+            
+            // Update counter color based on length
+            if (length > 900) {
+                charCounter.className = 'char-counter danger';
+            } else if (length > 750) {
+                charCounter.className = 'char-counter warning';
+            } else {
+                charCounter.className = 'char-counter';
+            }
+        });
+        
+        // Form validation
+        const form = document.getElementById('form1');
+        form.addEventListener('submit', function(e) {
+            const replyText = textarea.value.trim();
+            
+            if (!replyText) {
+                e.preventDefault();
+                alert('Please enter your reply before submitting.');
+                textarea.focus();
+                return;
+            }
+            
+            if (replyText.length < 10) {
+                e.preventDefault();
+                alert('Please provide a more detailed reply (minimum 10 characters).');
+                textarea.focus();
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = document.getElementById('send');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Sending...';
+            submitBtn.disabled = true;
+            
+            // Re-enable button if form submission fails
+            setTimeout(() => {
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }, 3000);
+        });
+        
+        // Auto-resize textarea
+        textarea.addEventListener('input', function() {
+            this.style.height = 'auto';
+            this.style.height = (this.scrollHeight) + 'px';
+        });
+        
+        // Focus on textarea when page loads
+        window.addEventListener('load', function() {
+            textarea.focus();
+            
+            // Add animation to elements
+            const elements = document.querySelectorAll('.animate__animated');
+            elements.forEach((el, index) => {
+                el.style.animationDelay = `${index * 0.2}s`;
+            });
+        });
+        
+        // Keyboard shortcuts
+        document.addEventListener('keydown', function(e) {
+            // Ctrl+Enter to submit
+            if (e.ctrlKey && e.key === 'Enter') {
+                document.getElementById('send').click();
+            }
+            
+            // Escape to cancel
+            if (e.key === 'Escape') {
+                window.location.href = '/viewcomplaints_admin';
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

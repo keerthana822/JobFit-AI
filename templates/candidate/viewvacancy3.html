@@ -1,0 +1,58 @@
+{% extends 'candidate/index.html' %}
+{% block body %}
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Untitled Document</title>
+     <style>
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even){background-color: #f2f2f2}
+
+th {
+  background-color: #04AA6D;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+<form action="" method="get">
+  <table width="200" border="1" align="center" cellpadding="10" cellspacing="10" class="table-bordered">
+    <tr>
+      <th >SL NO</th>
+      <th >JOB TYPE</th>
+      <th >QUALIFICATION</th>
+      <th >SALARY</th>
+      <th >SKILL</th>
+      <th >EXPERIENCE</th>
+      <th >CUTTOFF</th>
+      <th >&nbsp;</th>
+    </tr>
+      {% for i in data %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ i.job_type }}</td>
+      <td>{{i.qualification }}</td>
+      <td>{{ i.salary }}</td>
+      <td>{{ i.skill }}</td>
+      <td>{{ i.experience }}</td>
+      <td>{{ i.cuttoff }}</td>
+
+      <td><a href="/student_apply_vacancy/{{ i.id }}">apply</a></td>
+    </tr>
+      {% endfor %}
+</form>
+</body>
+</html>
+{% endblock %}

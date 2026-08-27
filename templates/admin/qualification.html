@@ -1,0 +1,1704 @@
+{% extends "admin/index.html" %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Manage Qualifications & Skills | InterviewPro Admin</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-light: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-danger: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --qual-color: #6C63FF;
+            --skill-color: #36D1DC;
+            --gradient-qual: linear-gradient(135deg, #6C63FF 0%, #8A84FF 100%);
+            --gradient-skill: linear-gradient(135deg, #36D1DC 0%, #5CE1E6 100%);
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .container {
+            max-width: 1600px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            background: var(--gradient-light);
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: var(--shadow-lg);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title h1 {
+            font-size: 2.8rem;
+            background: linear-gradient(135deg, #FFFFFF 0%, #B0B0FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: #B0B0FF;
+            font-size: 1.1rem;
+            opacity: 0.9;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 14px 28px;
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #FFFFFF;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(10px);
+        }
+
+        .action-btn:hover {
+            background: var(--gradient-primary);
+            border-color: var(--primary-color);
+            transform: translateY(-3px);
+            color: white;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .action-btn.primary {
+            background: var(--gradient-primary);
+            border: none;
+            color: white;
+        }
+
+        .action-btn.primary:hover {
+            background: linear-gradient(135deg, #8A84FF 0%, #5CE1E6 100%);
+            transform: translateY(-3px) scale(1.05);
+        }
+
+        /* Toggle Switch */
+        .management-toggle {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 4px;
+            display: inline-flex;
+            gap: 0;
+            margin: 0 auto 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-md);
+            backdrop-filter: blur(10px);
+        }
+
+        .toggle-btn {
+            padding: 16px 40px;
+            border: none;
+            background: transparent;
+            color: #B0B0FF;
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            border-radius: 16px;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 200px;
+            justify-content: center;
+        }
+
+        .toggle-btn.active {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: var(--shadow-md);
+        }
+
+        .toggle-btn.qual.active {
+            background: var(--gradient-qual);
+        }
+
+        .toggle-btn.skill.active {
+            background: var(--gradient-skill);
+        }
+
+        /* Main Layout */
+        .management-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+
+        @media (max-width: 1200px) {
+            .management-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Form Section */
+        .form-section {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-section:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .form-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .form-header h3 {
+            font-size: 1.5rem;
+            color: #FFFFFF;
+        }
+
+        .form-header i {
+            font-size: 28px;
+        }
+
+        .form-header.qual i {
+            color: var(--qual-color);
+        }
+
+        .form-header.skill i {
+            color: var(--skill-color);
+        }
+
+        /* Dropdown Selection */
+        .type-selector {
+            margin-bottom: 30px;
+        }
+
+        .selector-label {
+            display: block;
+            margin-bottom: 12px;
+            color: #B0B0FF;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .selector-dropdown {
+            position: relative;
+            width: 100%;
+        }
+
+        .dropdown-select {
+            width: 100%;
+            padding: 18px 20px 18px 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            appearance: none;
+            cursor: pointer;
+            background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='20' height='20' viewBox='0 0 20 20' fill='none'%3E%3Cpath d='M5 7.5L10 12.5L15 7.5' stroke='%23B0B0FF' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+            background-repeat: no-repeat;
+            background-position: right 20px center;
+            background-size: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        .dropdown-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .dropdown-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #B0B0FF;
+            font-size: 20px;
+            z-index: 2;
+        }
+
+        .dropdown-select option {
+            padding: 12px;
+            font-size: 1rem;
+            background: #1A1A2E;
+            color: #FFFFFF;
+        }
+
+        .add-new-option {
+            padding: 16px 20px 16px 50px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #B0B0FF;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-weight: 500;
+        }
+
+        .add-new-option:hover {
+            background: rgba(108, 99, 255, 0.1);
+            border-color: var(--primary-color);
+            color: #FFFFFF;
+        }
+
+        /* Form Input Group */
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            color: #B0B0FF;
+            font-weight: 600;
+            font-size: 0.95rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .input-group {
+            position: relative;
+        }
+
+        .input-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #B0B0FF;
+            font-size: 20px;
+            z-index: 2;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 18px 20px 18px 60px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            font-family: 'Inter', sans-serif;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .form-input::placeholder {
+            color: #8888CC;
+        }
+
+        .error-message {
+            color: #FFB0B0;
+            font-size: 13px;
+            margin-top: 8px;
+            display: none;
+            align-items: center;
+            gap: 8px;
+            background: rgba(255, 0, 0, 0.1);
+            padding: 12px;
+            border-radius: 8px;
+            border-left: 3px solid var(--danger-color);
+        }
+
+        .error-message.show {
+            display: flex;
+        }
+
+        /* Form Buttons */
+        .form-buttons {
+            display: flex;
+            gap: 15px;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            padding: 16px 35px;
+            color: white;
+            border: none;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-family: 'Inter', sans-serif;
+            box-shadow: var(--shadow-md);
+            flex: 1;
+            justify-content: center;
+        }
+
+        .submit-btn.qual {
+            background: var(--gradient-qual);
+        }
+
+        .submit-btn.skill {
+            background: var(--gradient-skill);
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .submit-btn.secondary {
+            background: rgba(255, 255, 255, 0.1);
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: #FFFFFF;
+        }
+
+        .submit-btn.secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        /* List Section */
+        .list-section {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            display: flex;
+            flex-direction: column;
+            transition: transform 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .list-section:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .list-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .list-header h3 {
+            font-size: 1.5rem;
+            color: #FFFFFF;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .search-box {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 14px 20px 14px 45px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-size: 14px;
+            width: 280px;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+        }
+
+        .search-input::placeholder {
+            color: #8888CC;
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 20px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: #B0B0FF;
+        }
+
+        /* Items List */
+        .items-list {
+            flex: 1;
+            overflow-y: auto;
+            max-height: 500px;
+            padding-right: 10px;
+        }
+
+        .items-list::-webkit-scrollbar {
+            width: 6px;
+        }
+
+        .items-list::-webkit-scrollbar-track {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 3px;
+        }
+
+        .items-list::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 3px;
+        }
+
+        .item-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 16px;
+            padding: 25px;
+            margin-bottom: 20px;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            animation: slideIn 0.3s ease;
+            box-shadow: var(--shadow-sm);
+            backdrop-filter: blur(10px);
+        }
+
+        .item-card:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.1);
+            transform: translateX(8px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .item-card.qual {
+            border-left: 4px solid var(--qual-color);
+        }
+
+        .item-card.skill {
+            border-left: 4px solid var(--skill-color);
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-15px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .item-icon {
+            width: 55px;
+            height: 55px;
+            border-radius: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .item-icon.qual {
+            background: var(--gradient-qual);
+        }
+
+        .item-icon.skill {
+            background: var(--gradient-skill);
+        }
+
+        .item-details h4 {
+            color: #FFFFFF;
+            margin-bottom: 8px;
+            font-size: 1.2rem;
+        }
+
+        .item-meta {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .item-type {
+            font-size: 13px;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .item-type.qual {
+            background: var(--qual-color);
+        }
+
+        .item-type.skill {
+            background: var(--skill-color);
+        }
+
+        .item-id {
+            font-size: 13px;
+            color: #B0B0FF;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 20px;
+        }
+
+        .item-actions {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-icon-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            color: white;
+            font-size: 18px;
+            text-decoration: none;
+        }
+
+        .action-icon-btn.delete {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFB0B0;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .action-icon-btn.delete:hover {
+            background: var(--gradient-danger);
+            transform: translateY(-3px) scale(1.1);
+            box-shadow: var(--shadow-md);
+            color: white;
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 80px 20px;
+            color: #B0B0FF;
+        }
+
+        .empty-icon {
+            font-size: 72px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 25px;
+        }
+
+        .empty-state h3 {
+            color: #FFFFFF;
+            margin-bottom: 15px;
+            font-size: 1.5rem;
+        }
+
+        .empty-state p {
+            color: #B0B0FF;
+            font-size: 1.1rem;
+        }
+
+        /* Stats Overview */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+
+        .stat-card {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: var(--shadow-md);
+            position: relative;
+            overflow: hidden;
+            backdrop-filter: blur(10px);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-xl);
+        }
+
+        .stat-card.qual {
+            border-top: 4px solid var(--qual-color);
+        }
+
+        .stat-card.skill {
+            border-top: 4px solid var(--skill-color);
+        }
+
+        .stat-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            color: white;
+            margin: 0 auto 20px;
+        }
+
+        .stat-icon.qual {
+            background: var(--gradient-qual);
+        }
+
+        .stat-icon.skill {
+            background: var(--gradient-skill);
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            margin-bottom: 10px;
+            color: #FFFFFF;
+        }
+
+        .stat-label {
+            font-size: 15px;
+            color: #B0B0FF;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 600;
+        }
+
+        /* Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--gradient-dark);
+            border-radius: 24px;
+            padding: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            max-width: 500px;
+            width: 100%;
+            backdrop-filter: blur(20px);
+            animation: modalIn 0.3s ease;
+            box-shadow: var(--shadow-xl);
+        }
+
+        @keyframes modalIn {
+            from {
+                opacity: 0;
+                transform: scale(0.9) translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: scale(1) translateY(0);
+            }
+        }
+
+        .modal-header {
+            margin-bottom: 25px;
+            text-align: center;
+        }
+
+        .modal-header h3 {
+            color: #FFFFFF;
+            font-size: 1.8rem;
+            margin-bottom: 15px;
+        }
+
+        .modal-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--gradient-danger);
+            border-radius: 18px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 28px;
+            margin: 0 auto 20px;
+        }
+
+        .modal-body {
+            margin-bottom: 35px;
+            color: #B0B0FF;
+            text-align: center;
+            line-height: 1.6;
+            font-size: 1.1rem;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+        }
+
+        .modal-btn {
+            padding: 14px 35px;
+            border-radius: 12px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: none;
+            font-family: 'Inter', sans-serif;
+            min-width: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .modal-btn.cancel {
+            background: rgba(255, 255, 255, 0.1);
+            color: #FFFFFF;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .modal-btn.cancel:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .modal-btn.confirm {
+            background: var(--gradient-danger);
+            color: white;
+            border: none;
+        }
+
+        .modal-btn.confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 30px;
+            right: 30px;
+            padding: 20px 30px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            z-index: 1000;
+            backdrop-filter: blur(10px);
+            animation: slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            display: none;
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-xl);
+            max-width: 400px;
+            background: var(--gradient-light);
+        }
+
+        @keyframes slideInRight {
+            from {
+                transform: translateX(100%) translateY(-20px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideOutRight {
+            from {
+                transform: translateX(0) translateY(0);
+                opacity: 1;
+            }
+            to {
+                transform: translateX(100%) translateY(-20px);
+                opacity: 0;
+            }
+        }
+
+        .notification.success {
+            border-left: 4px solid var(--success-color);
+        }
+
+        .notification.qual {
+            border-left: 4px solid var(--qual-color);
+        }
+
+        .notification.skill {
+            border-left: 4px solid var(--skill-color);
+        }
+
+        .notification i {
+            font-size: 24px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 25px;
+                padding: 30px;
+            }
+
+            .page-title h1 {
+                font-size: 2.2rem;
+            }
+
+            .page-actions {
+                width: 100%;
+                flex-direction: column;
+            }
+
+            .management-toggle {
+                width: 100%;
+            }
+
+            .toggle-btn {
+                min-width: 0;
+                padding: 16px 20px;
+                flex: 1;
+            }
+
+            .form-section, .list-section {
+                padding: 30px;
+            }
+
+            .search-input {
+                width: 100%;
+            }
+
+            .item-card {
+                flex-direction: column;
+                gap: 20px;
+                align-items: flex-start;
+            }
+
+            .item-actions {
+                align-self: flex-end;
+            }
+
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header {
+                padding: 25px;
+            }
+
+            .page-title h1 {
+                font-size: 1.8rem;
+            }
+
+            .form-header h3, .list-header h3 {
+                font-size: 1.3rem;
+            }
+
+            .form-buttons {
+                flex-direction: column;
+            }
+
+            .submit-btn {
+                width: 100%;
+            }
+
+            .modal-content {
+                padding: 30px 25px;
+            }
+
+            .modal-footer {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            .modal-btn {
+                width: 100%;
+            }
+        }
+
+        /* Animation for new items */
+        @keyframes highlightPulse {
+            0% {
+                box-shadow: 0 0 0 0 rgba(108, 99, 255, 0.4);
+            }
+            70% {
+                box-shadow: 0 0 0 10px rgba(108, 99, 255, 0);
+            }
+            100% {
+                box-shadow: 0 0 0 0 rgba(108, 99, 255, 0);
+            }
+        }
+
+        .new-item {
+            animation: highlightPulse 2s ease-in-out;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Manage Qualifications & Skills</h1>
+                <p>Add and manage qualifications and skills for candidates</p>
+            </div>
+
+            <div class="page-actions">
+                <a href="/admin_dashboard" class="action-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+                <button class="action-btn primary" id="refreshBtn">
+                    <i class="fas fa-sync-alt"></i>
+                    Refresh
+                </button>
+            </div>
+        </div>
+
+        <!-- Toggle Switch -->
+        <div class="management-toggle">
+            <button class="toggle-btn qual active" id="qualToggle">
+                <i class="fas fa-graduation-cap"></i>
+                Manage Qualifications
+            </button>
+            <button class="toggle-btn skill" id="skillToggle">
+                <i class="fas fa-tools"></i>
+                Manage Skills
+            </button>
+        </div>
+
+        <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card qual">
+                <div class="stat-icon qual">
+                    <i class="fas fa-graduation-cap"></i>
+                </div>
+                <div class="stat-number">{{ qualifications|length }}</div>
+                <div class="stat-label">Total Qualifications</div>
+            </div>
+
+            <div class="stat-card skill">
+                <div class="stat-icon skill">
+                    <i class="fas fa-tools"></i>
+                </div>
+                <div class="stat-number">{{ skills|length }}</div>
+                <div class="stat-label">Total Skills</div>
+            </div>
+        </div>
+
+        <!-- Main Layout -->
+        <div class="management-layout">
+            <!-- Qualification Form (Active by default) -->
+            <div class="form-section" id="qualificationSection">
+                <div class="form-header qual">
+                    <i class="fas fa-graduation-cap"></i>
+                    <h3>Add New Qualification</h3>
+                </div>
+
+                <!-- Existing Qualifications Dropdown -->
+                <div class="type-selector">
+                    <label class="selector-label">Select Existing Qualification</label>
+                    {% comment %} <div class="selector-dropdown">
+                        <div class="dropdown-icon">
+                            <i class="fas fa-graduation-cap"></i>
+                        </div>
+                        <select class="dropdown-select" id="qualificationSelect">
+                            <option value="">-- Select Qualification --</option>
+                            {% for qual in qualifications %}
+                            <option value="{{ qual.qualification_skill }}">{{ qual.qualification_skill }}</option>
+                            {% endfor %}
+                        </select>
+                    </div> {% endcomment %}
+                    <div class="add-new-option" id="addNewQual">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add New Qualification</span>
+                    </div>
+                </div>
+
+                <!-- New Qualification Form -->
+                <form class="qualification-form" method="post" action="/admin_add_qualification_post" id="qualificationForm" style="display: none;">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label class="form-label">Qualification Name</label>
+                        <div class="input-group">
+                            <div class="input-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <input type="text"
+                                   name="textfield"
+                                   id="qualificationName"
+                                   class="form-input"
+                                   placeholder="e.g., Bachelor of Technology, MBA, etc."
+                                   required
+                                   maxlength="100">
+                        </div>
+                        <div class="error-message" id="qualNameError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Please enter a qualification name</span>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="submit-btn qual" id="qualSubmitBtn">
+                            <i class="fas fa-save"></i>
+                            <span>Add Qualification</span>
+                        </button>
+                        <button type="button" class="submit-btn secondary" id="qualResetBtn">
+                            <i class="fas fa-redo"></i>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Skill Form (Hidden by default) -->
+            <div class="form-section" id="skillSection" style="display: none;">
+                <div class="form-header skill">
+                    <i class="fas fa-tools"></i>
+                    <h3>Add New Skill</h3>
+                </div>
+
+                <!-- Existing Skills Dropdown -->
+                <div class="type-selector">
+                    {% comment %} <label class="selector-label">Select Existing Skill</label>
+                    <div class="selector-dropdown">
+                        <div class="dropdown-icon">
+                            <i class="fas fa-tools"></i>
+                        </div>
+                        <select class="dropdown-select" id="skillSelect">
+                            <option value="">-- Select Skill --</option>
+                            {% for skill in skills %}
+                            <option value="{{ skill.qualification_skill }}">{{ skill.qualification_skill }}</option>
+                            {% endfor %}
+                        </select>
+                    </div> {% endcomment %}
+                    <div class="add-new-option" id="addNewSkill">
+                        <i class="fas fa-plus-circle"></i>
+                        <span>Add New Skill</span>
+                    </div>
+                </div>
+
+                <!-- New Skill Form -->
+                <form class="skill-form" method="post" action="/admin_add_skill_post" id="skillForm" style="display: none;">
+                    {% csrf_token %}
+
+                    <div class="form-group">
+                        <label class="form-label">Skill Name</label>
+                        <div class="input-group">
+                            <div class="input-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <input type="text"
+                                   name="skillname"
+                                   id="skillName"
+                                   class="form-input"
+                                   placeholder="e.g., Python, Project Management, etc."
+                                   required
+                                   maxlength="100">
+                        </div>
+                        <div class="error-message" id="skillNameError">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <span>Please enter a skill name</span>
+                        </div>
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="submit-btn skill" id="skillSubmitBtn">
+                            <i class="fas fa-save"></i>
+                            <span>Add Skill</span>
+                        </button>
+                        <button type="button" class="submit-btn secondary" id="skillResetBtn">
+                            <i class="fas fa-redo"></i>
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+
+            <!-- Qualifications List (Active by default) -->
+            <div class="list-section" id="qualificationsListSection">
+                <div class="list-header">
+                    <h3><i class="fas fa-graduation-cap"></i> All Qualifications</h3>
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search qualifications..." id="qualSearchInput">
+                    </div>
+                </div>
+
+                <div class="items-list" id="qualificationsList">
+                    {% if qualifications %}
+                        {% for qual in qualifications %}
+                        <div class="item-card qual" data-id="{{ qual.id }}" data-name="{{ qual.qualification_skill|lower }}">
+                            <div class="item-info">
+                                <div class="item-icon qual">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                                <div class="item-details">
+                                    <h4>{{ qual.qualification_skill }}</h4>
+                                    <div class="item-meta">
+                                        <span class="item-type qual">Qualification</span>
+                                        <span class="item-id">ID: {{ qual.id }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="item-actions">
+                                <a href="/remove_qualification/{{ qual.id }}"
+                                   class="action-icon-btn delete"
+                                   onclick="return confirmDelete(event, 'qualification', {{ qual.id }}, '{{ qual.qualification_skill|escapejs }}')"
+                                   title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-graduation-cap"></i>
+                            </div>
+                            <h3>No Qualifications Found</h3>
+                            <p>Start by adding your first qualification</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+
+            <!-- Skills List (Hidden by default) -->
+            <div class="list-section" id="skillsListSection" style="display: none;">
+                <div class="list-header">
+                    <h3><i class="fas fa-tools"></i> All Skills</h3>
+                    <div class="search-box">
+                        <i class="fas fa-search search-icon"></i>
+                        <input type="text" class="search-input" placeholder="Search skills..." id="skillSearchInput">
+                    </div>
+                </div>
+
+                <div class="items-list" id="skillsList">
+                    {% if skills %}
+                        {% for skill in skills %}
+                        <div class="item-card skill" data-id="{{ skill.id }}" data-name="{{ skill.qualification_skill|lower }}">
+                            <div class="item-info">
+                                <div class="item-icon skill">
+                                    <i class="fas fa-tools"></i>
+                                </div>
+                                <div class="item-details">
+                                    <h4>{{ skill.qualification_skill }}</h4>
+                                    <div class="item-meta">
+                                        <span class="item-type skill">Skill</span>
+                                        <span class="item-id">ID: {{ skill.id }}</span>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="item-actions">
+                                <a href="/remove_qualification/{{ skill.id }}"
+                                   class="action-icon-btn delete"
+                                   onclick="return confirmDelete(event, 'skill', {{ skill.id }}, '{{ skill.qualification_skill|escapejs }}')"
+                                   title="Delete">
+                                    <i class="fas fa-trash"></i>
+                                </a>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    {% else %}
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <i class="fas fa-tools"></i>
+                            </div>
+                            <h3>No Skills Found</h3>
+                            <p>Start by adding your first skill</p>
+                        </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Confirmation Modal -->
+    <div class="modal" id="deleteModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <div class="modal-icon" style="background: var(--gradient-danger);">
+                    <i class="fas fa-exclamation-triangle"></i>
+                </div>
+                <h3 id="deleteModalTitle">Delete Item</h3>
+            </div>
+            <div class="modal-body" id="deleteModalBody">
+                <!-- Content will be inserted by JavaScript -->
+            </div>
+            <div class="modal-footer">
+                <button class="modal-btn cancel" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <a href="#" class="modal-btn confirm" id="confirmDeleteLink">
+                    <i class="fas fa-trash"></i>
+                    Delete
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notificationMessage">Operation completed successfully!</span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const qualToggle = document.getElementById('qualToggle');
+        const skillToggle = document.getElementById('skillToggle');
+        const qualificationSection = document.getElementById('qualificationSection');
+        const skillSection = document.getElementById('skillSection');
+        const qualificationsListSection = document.getElementById('qualificationsListSection');
+        const skillsListSection = document.getElementById('skillsListSection');
+
+        // Qualification Elements
+        const qualificationSelect = document.getElementById('qualificationSelect');
+        const addNewQual = document.getElementById('addNewQual');
+        const qualificationForm = document.getElementById('qualificationForm');
+        const qualificationNameInput = document.getElementById('qualificationName');
+        const qualSubmitBtn = document.getElementById('qualSubmitBtn');
+        const qualResetBtn = document.getElementById('qualResetBtn');
+        const qualSearchInput = document.getElementById('qualSearchInput');
+        const qualificationsList = document.getElementById('qualificationsList');
+
+        // Skill Elements
+        const skillSelect = document.getElementById('skillSelect');
+        const addNewSkill = document.getElementById('addNewSkill');
+        const skillForm = document.getElementById('skillForm');
+        const skillNameInput = document.getElementById('skillName');
+        const skillSubmitBtn = document.getElementById('skillSubmitBtn');
+        const skillResetBtn = document.getElementById('skillResetBtn');
+        const skillSearchInput = document.getElementById('skillSearchInput');
+        const skillsList = document.getElementById('skillsList');
+
+        const refreshBtn = document.getElementById('refreshBtn');
+        const deleteModal = document.getElementById('deleteModal');
+        const deleteModalTitle = document.getElementById('deleteModalTitle');
+        const deleteModalBody = document.getElementById('deleteModalBody');
+        const confirmDeleteLink = document.getElementById('confirmDeleteLink');
+        const notification = document.getElementById('notification');
+        const notificationMessage = document.getElementById('notificationMessage');
+
+        // Toggle between Qualification and Skill management
+        qualToggle.addEventListener('click', () => {
+            qualToggle.classList.add('active');
+            skillToggle.classList.remove('active');
+
+            qualificationSection.style.display = 'block';
+            skillSection.style.display = 'none';
+            qualificationsListSection.style.display = 'flex';
+            skillsListSection.style.display = 'none';
+
+            // Reset forms
+            qualificationForm.style.display = 'none';
+            skillForm.style.display = 'none';
+            qualificationSelect.style.display = 'block';
+            skillSelect.style.display = 'none';
+        });
+
+        skillToggle.addEventListener('click', () => {
+            skillToggle.classList.add('active');
+            qualToggle.classList.remove('active');
+
+            qualificationSection.style.display = 'none';
+            skillSection.style.display = 'block';
+            qualificationsListSection.style.display = 'none';
+            skillsListSection.style.display = 'flex';
+
+            // Reset forms
+            qualificationForm.style.display = 'none';
+            skillForm.style.display = 'none';
+            qualificationSelect.style.display = 'none';
+            skillSelect.style.display = 'block';
+        });
+
+        // Show new qualification form
+        addNewQual.addEventListener('click', () => {
+            qualificationForm.style.display = 'block';
+            qualificationSelect.style.display = 'none';
+            addNewQual.style.display = 'none';
+            qualificationNameInput.focus();
+        });
+
+        // Show new skill form
+        addNewSkill.addEventListener('click', () => {
+            skillForm.style.display = 'block';
+            skillSelect.style.display = 'none';
+            addNewSkill.style.display = 'none';
+            skillNameInput.focus();
+        });
+
+        // When selecting from qualification dropdown
+        qualificationSelect.addEventListener('change', (e) => {
+            if (e.target.value) {
+                // Highlight the selected item in the list
+                const selectedQual = e.target.value.toLowerCase();
+                const items = document.querySelectorAll('#qualificationsList .item-card');
+                items.forEach(item => {
+                    if (item.dataset.name === selectedQual) {
+                        item.classList.add('new-item');
+                        setTimeout(() => item.classList.remove('new-item'), 2000);
+                        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+        });
+
+        // When selecting from skill dropdown
+        skillSelect.addEventListener('change', (e) => {
+            if (e.target.value) {
+                // Highlight the selected item in the list
+                const selectedSkill = e.target.value.toLowerCase();
+                const items = document.querySelectorAll('#skillsList .item-card');
+                items.forEach(item => {
+                    if (item.dataset.name === selectedSkill) {
+                        item.classList.add('new-item');
+                        setTimeout(() => item.classList.remove('new-item'), 2000);
+                        item.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                    }
+                });
+            }
+        });
+
+        // Form validations
+        qualificationForm.addEventListener('submit', function(e) {
+            if (!validateQualificationForm()) {
+                e.preventDefault();
+            } else {
+                qualSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ADDING...';
+                qualSubmitBtn.disabled = true;
+            }
+        });
+
+        skillForm.addEventListener('submit', function(e) {
+            if (!validateSkillForm()) {
+                e.preventDefault();
+            } else {
+                skillSubmitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> ADDING...';
+                skillSubmitBtn.disabled = true;
+            }
+        });
+
+        // Reset buttons
+        qualResetBtn.addEventListener('click', () => {
+            qualificationNameInput.value = '';
+            qualificationNameInput.focus();
+            document.getElementById('qualNameError').classList.remove('show');
+        });
+
+        skillResetBtn.addEventListener('click', () => {
+            skillNameInput.value = '';
+            skillNameInput.focus();
+            document.getElementById('skillNameError').classList.remove('show');
+        });
+
+        // Search functionality
+        qualSearchInput.addEventListener('input', function() {
+            filterItems(this.value.toLowerCase(), '#qualificationsList .item-card');
+        });
+
+        skillSearchInput.addEventListener('input', function() {
+            filterItems(this.value.toLowerCase(), '#skillsList .item-card');
+        });
+
+        function filterItems(searchTerm, selector) {
+            const items = document.querySelectorAll(selector);
+            let hasVisibleItems = false;
+
+            items.forEach(item => {
+                const itemName = item.dataset.name;
+                if (itemName.includes(searchTerm)) {
+                    item.style.display = 'flex';
+                    hasVisibleItems = true;
+                } else {
+                    item.style.display = 'none';
+                }
+            });
+
+            // Show empty state if no results
+            const container = selector.split(' ')[0];
+            const emptyState = document.querySelector(`${container} .empty-state`);
+            if (!hasVisibleItems && searchTerm) {
+                if (!emptyState && items.length > 0) {
+                    const emptyDiv = document.createElement('div');
+                    emptyDiv.className = 'empty-state';
+                    emptyDiv.innerHTML = `
+                        <div class="empty-icon">
+                            <i class="fas fa-search"></i>
+                        </div>
+                        <h3>No Results Found</h3>
+                        <p>No items match your search</p>
+                    `;
+                    document.querySelector(container).appendChild(emptyDiv);
+                }
+            } else if (emptyState) {
+                emptyState.remove();
+            }
+        }
+
+        // Refresh page
+        refreshBtn.addEventListener('click', () => {
+            window.location.reload();
+        });
+
+        // Form validation functions
+        function validateQualificationForm() {
+            const name = qualificationNameInput.value.trim();
+            const error = document.getElementById('qualNameError');
+
+            error.classList.remove('show');
+
+            if (!name) {
+                error.querySelector('span').textContent = 'Please enter a qualification name';
+                error.classList.add('show');
+                return false;
+            }
+
+            if (name.length > 100) {
+                error.querySelector('span').textContent = 'Qualification name must be 100 characters or less';
+                error.classList.add('show');
+                return false;
+            }
+
+            return true;
+        }
+
+        function validateSkillForm() {
+            const name = skillNameInput.value.trim();
+            const error = document.getElementById('skillNameError');
+
+            error.classList.remove('show');
+
+            if (!name) {
+                error.querySelector('span').textContent = 'Please enter a skill name';
+                error.classList.add('show');
+                return false;
+            }
+
+            if (name.length > 100) {
+                error.querySelector('span').textContent = 'Skill name must be 100 characters or less';
+                error.classList.add('show');
+                return false;
+            }
+
+            return true;
+        }
+
+        // Confirm delete with modal
+        window.confirmDelete = function(event, type, id, name) {
+            event.preventDefault();
+
+            const typeName = type === 'qualification' ? 'Qualification' : 'Skill';
+            const icon = type === 'qualification' ? 'fa-graduation-cap' : 'fa-tools';
+
+            deleteModalTitle.textContent = `Delete ${typeName}`;
+            deleteModalBody.innerHTML = `
+                <div style="margin-bottom: 20px;">
+                    <i class="fas ${icon}" style="font-size: 48px; color: ${type === 'qualification' ? '#6C63FF' : '#36D1DC'}; margin-bottom: 15px;"></i>
+                </div>
+                Are you sure you want to delete the ${type.toLowerCase()} <strong>"${name}"</strong>?<br><br>
+                <small style="color: rgba(176, 176, 255, 0.8);">
+                    This action cannot be undone. All associated data will be removed.
+                </small>
+            `;
+
+            const deleteUrl = type === 'qualification'
+                ? `/remove_qualification/${id}`
+                : `/remove_skill/${id}`;
+
+            confirmDeleteLink.href = deleteUrl;
+            deleteModal.classList.add('active');
+
+            return false;
+        };
+
+        // Modal functions
+        function closeModal() {
+            deleteModal.classList.remove('active');
+        }
+
+        // Show notification
+        function showNotification(message, type = 'success', itemType = '') {
+            notificationMessage.textContent = message;
+            notification.className = `notification ${type}`;
+            if (itemType) {
+                notification.classList.add(itemType);
+            }
+
+            const icon = type === 'success' ? 'fa-check-circle' :
+                        type === 'error' ? 'fa-exclamation-circle' :
+                        'fa-info-circle';
+            notification.querySelector('i').className = `fas ${icon}`;
+
+            notification.style.display = 'flex';
+
+            // Hide after 4 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOutRight 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                setTimeout(() => {
+                    notification.style.display = 'none';
+                    notification.style.animation = 'slideInRight 0.4s cubic-bezier(0.4, 0, 0.2, 1)';
+                }, 400);
+            }, 4000);
+        }
+
+        // Close modal when clicking outside or pressing Escape
+        window.addEventListener('click', function(e) {
+            if (e.target === deleteModal) {
+                closeModal();
+            }
+        });
+
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+
+        // Check URL parameters for success messages
+        window.addEventListener('load', function() {
+            const urlParams = new URLSearchParams(window.location.search);
+            if (urlParams.get('success') === 'qualification') {
+                showNotification('Qualification added successfully!', 'success', 'qual');
+            } else if (urlParams.get('success') === 'skill') {
+                showNotification('Skill added successfully!', 'success', 'skill');
+            } else if (urlParams.get('deleted') === 'qualification') {
+                showNotification('Qualification deleted successfully!', 'success', 'qual');
+            } else if (urlParams.get('deleted') === 'skill') {
+                showNotification('Skill deleted successfully!', 'success', 'skill');
+            }
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,113 @@
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Untitled Document</title>
+    <style>
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even){background-color: #f2f2f2}
+
+th {
+  background-color: #04AA6D;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+<form action="/register_student_post" method="post" enctype="multipart/form-data" name="form1" id="form1">
+  <table width="326" border="1">
+    <tr>
+      <td width="178" scope="row">FIRST NAME</td>
+      <td width="132"><label for="textfield"></label>
+      <input type="text" name="textfield" id="textfield"  pattern="^[a-zA-Z\s]{2,50}$" required
+         oninvalid="this.setCustomValidity('Please enter a valid name (2-50 letters only)')"
+         oninput="this.setCustomValidity('')" /></td>
+    </tr>
+    <tr>
+      <td scope="row">LAST NAME</td>
+      <td><label for="textfield2"></label>
+      <input type="text" name="textfield2" id="textfield2"  pattern="^[a-zA-Z\s]{2,50}$" required
+         oninvalid="this.setCustomValidity('Please enter a valid name (2-50 letters only)')"
+         oninput="this.setCustomValidity('')" required /></td>
+    </tr>
+    <tr>
+      <td scope="row">QUALIFICATION</td>
+      <td><label for="textfield6"></label>
+      <input type="text" name="textfield3" id="textfield6" required /></td>
+    </tr>
+    <tr>
+      <td scope="row">PLACE</td>
+      <td><label for="textfield7"></label>
+      <input type="text" name="textfield6" id="textfield7" required /></td>
+    </tr>
+    <tr>
+      <td scope="row">POST</td>
+      <td><label for="textfield8"></label>
+      <input type="text" name="textfield7" id="textfield8"  required/></td>
+    </tr>
+    <tr>
+      <td scope="row">PHONE</td>
+      <td><label for="textfield9"></label>
+      <input type="text" name="textfield8" id="textfield9"  pattern="[6-9][0-9]{9}" required
+         oninvalid="this.setCustomValidity('Please enter a valid 10-digit Indian phone number')"
+         oninput="this.setCustomValidity('')"required /></td>
+    </tr>
+    <tr>
+      <td scope="row">EMAIL</td>
+      <td><label for="textfield10"></label>
+      <input type="text" name="textfield9" id="textfield10"  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" required
+         oninvalid="this.setCustomValidity('Please enter a valid email (e.g., user@example.com)')"
+         oninput="this.setCustomValidity('')"required /></td>
+    </tr>
+    <tr>
+      <td scope="row">GENDER</td>
+      <td><p>
+        <label>
+          <input type="radio" name="gender" value="male" id="gender_0" required />
+          MALE</label>
+        <br />
+        <label>
+          <input type="radio" name="gender" value="female" id="gender_1"  required />
+          FEMALE</label>
+        <br />
+        <label>
+          <input type="radio" name="gender" value="others" id="gender_2" required />
+          OTHERS</label>
+        <br/>
+      </p></td>
+    </tr>
+    <tr>
+      <td scope="row">PHOTO</td>
+      <td>
+
+      <label for="fileField"></label>
+      <input type="file" name="fileField" id="fileField" required /></td>
+    </tr>
+    <tr>
+      <td scope="row">PASSWORD</td>
+      <td><label for="textfield4"></label>
+      <input type="text" name="textfield4" id="textfield4" required /></td>
+    </tr>
+    <tr>
+      <td scope="row">CONFIRM PASSWORD</td>
+      <td><label for="textfield5"></label>
+      <input type="text" name="textfield5" id="textfield5" required/></td>
+    </tr>
+    <tr>
+      <td colspan="2" scope="row"><input type="submit" name="button" id="button" value="Register" /></td>
+    </tr>
+  </table>
+
+</form>
+</body>
+</html>

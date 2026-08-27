@@ -1,0 +1,1235 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>Company Dashboard | JobFit AI</title>
+  <meta name="description" content="Company Dashboard for JobFit AI - Find and hire the best talent">
+  <meta name="keywords" content="">
+
+  <!-- Favicons -->
+  <link href="/static/temp/img/favicon.png" rel="icon">
+  <link href="/static/temp/img/apple-touch-icon.png" rel="apple-touch-icon">
+
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <!-- Main CSS -->
+  <style>
+    :root {
+      --primary-color: #6C63FF;
+      --secondary-color: #FF6584;
+      --accent-color: #36D1DC;
+      --dark-color: #0F0F23;
+      --light-color: #F9F9FF;
+      --success-color: #4ADE80;
+      --warning-color: #F59E0B;
+      --danger-color: #EF4444;
+      --info-color: #3B82F6;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+      --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+      --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+      --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+      --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-color);
+      color: var(--light-color);
+      min-height: 100vh;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%);
+      background-attachment: fixed;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, h5, h6 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+    }
+
+    /* Header Styles */
+    .header {
+      background: rgba(15, 15, 35, 0.8);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+      padding: 15px 0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 1000;
+    }
+
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      text-decoration: none;
+    }
+
+    .logo-icon {
+      width: 40px;
+      height: 40px;
+      background: var(--gradient-primary);
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 20px;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-main {
+      font-size: 24px;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-color) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 800;
+    }
+
+    .logo-sub {
+      font-size: 10px;
+      color: var(--accent-color);
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-top: 2px;
+    }
+
+    /* Navigation */
+    .navmenu {
+      display: flex;
+      align-items: center;
+      gap: 30px;
+    }
+
+    .nav-items {
+      display: flex;
+      list-style: none;
+      gap: 25px;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      color: rgba(255, 255, 255, 0.8);
+      text-decoration: none;
+      font-size: 15px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .nav-link:hover {
+      color: white;
+      background: rgba(108, 99, 255, 0.1);
+    }
+
+    .nav-link.active {
+      background: var(--gradient-primary);
+      color: white;
+    }
+
+    .dropdown {
+      position: relative;
+    }
+
+    .dropdown-toggle {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .dropdown-menu {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      border-radius: 12px;
+      padding: 10px;
+      min-width: 200px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+
+    .dropdown:hover .dropdown-menu {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      color: white;
+      text-decoration: none;
+      padding: 10px 15px;
+      display: block;
+      border-radius: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .dropdown-item:hover {
+      background: rgba(108, 99, 255, 0.2);
+    }
+
+    /* Header Actions */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .company-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .company-avatar {
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      background: var(--gradient-secondary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 18px;
+    }
+
+    .company-name {
+      font-size: 14px;
+      font-weight: 600;
+      color: white;
+    }
+
+    .notification-btn {
+      position: relative;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      width: 40px;
+      height: 40px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .notification-btn:hover {
+      background: rgba(108, 99, 255, 0.2);
+      border-color: var(--primary-color);
+    }
+
+    .notification-badge {
+      position: absolute;
+      top: -5px;
+      right: -5px;
+      background: var(--secondary-color);
+      color: white;
+      font-size: 10px;
+      padding: 3px 6px;
+      border-radius: 10px;
+      font-weight: 600;
+    }
+
+    /* Main Content */
+    .main {
+      padding-top: 80px;
+      min-height: 100vh;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      position: relative;
+      padding: 100px 20px;
+      overflow: hidden;
+    }
+
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: var(--gradient-dark);
+      z-index: -2;
+    }
+
+    .hero-bg::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      background: url('https://images.unsplash.com/photo-1521737711867-e3b97375f902?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+      background-size: cover;
+      background-position: center;
+      opacity: 0.1;
+    }
+
+    .hero-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      text-align: center;
+      position: relative;
+      z-index: 1;
+    }
+
+    .hero-tagline {
+      font-size: 14px;
+      color: var(--accent-color);
+      text-transform: uppercase;
+      letter-spacing: 2px;
+      margin-bottom: 20px;
+      display: inline-block;
+      padding: 8px 20px;
+      background: rgba(54, 209, 220, 0.1);
+      border-radius: 20px;
+      border: 1px solid rgba(54, 209, 220, 0.2);
+    }
+
+    .hero-title {
+      font-size: 4rem;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-color) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 20px;
+      line-height: 1.2;
+    }
+
+    .hero-subtitle {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 600px;
+      margin: 0 auto 40px;
+      line-height: 1.6;
+    }
+
+    .hero-stats {
+      display: flex;
+      justify-content: center;
+      gap: 40px;
+      margin-top: 60px;
+      flex-wrap: wrap;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 2.5rem;
+      font-weight: 700;
+      color: white;
+      margin-bottom: 5px;
+    }
+
+    .stat-label {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.6);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+    }
+
+    /* Dashboard Stats */
+    .dashboard-stats {
+      max-width: 1400px;
+      margin: -50px auto 60px;
+      padding: 0 20px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 25px;
+    }
+
+    .stat-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(108, 99, 255, 0.1);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .stat-card:hover {
+      transform: translateY(-5px);
+      border-color: var(--primary-color);
+      box-shadow: 0 15px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .stat-icon {
+      width: 60px;
+      height: 60px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 24px;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .stat-icon.vacancy {
+      background: var(--gradient-primary);
+    }
+
+    .stat-icon.candidates {
+      background: var(--gradient-secondary);
+    }
+
+    .stat-icon.interviews {
+      background: var(--gradient-success);
+    }
+
+    .stat-icon.rating {
+      background: var(--gradient-warning);
+    }
+
+    .stat-value {
+      font-size: 2.5rem;
+      font-weight: 700;
+      margin-bottom: 5px;
+      color: white;
+    }
+
+    .stat-label-large {
+      font-size: 14px;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-bottom: 10px;
+    }
+
+    .stat-trend {
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .trend-up {
+      color: var(--success-color);
+    }
+
+    .trend-down {
+      color: var(--danger-color);
+    }
+
+    /* Quick Actions */
+    .quick-actions-section {
+      max-width: 1400px;
+      margin: 0 auto 80px;
+      padding: 0 20px;
+    }
+
+    .section-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .section-title {
+      font-size: 1.8rem;
+      color: white;
+      position: relative;
+      padding-bottom: 10px;
+    }
+
+    .section-title::after {
+      content: '';
+      position: absolute;
+      left: 0;
+      bottom: 0;
+      width: 50px;
+      height: 3px;
+      background: var(--gradient-primary);
+      border-radius: 2px;
+    }
+
+    .view-all {
+      color: var(--accent-color);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.3s ease;
+    }
+
+    .view-all:hover {
+      color: white;
+    }
+
+    .actions-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 25px;
+    }
+
+    .action-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px;
+      border: 2px solid transparent;
+      transition: all 0.3s ease;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .action-card:hover {
+      background: rgba(108, 99, 255, 0.1);
+      border-color: var(--primary-color);
+      transform: translateY(-5px);
+    }
+
+    .action-icon {
+      width: 70px;
+      height: 70px;
+      background: var(--gradient-primary);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 30px;
+      margin: 0 auto 20px;
+    }
+
+    .action-title {
+      font-size: 1.3rem;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .action-description {
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 14px;
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .action-btn {
+      padding: 10px 25px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 10px;
+      color: white;
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 600;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      transition: all 0.3s ease;
+    }
+
+    .action-btn:hover {
+      background: rgba(108, 99, 255, 0.2);
+      border-color: var(--primary-color);
+    }
+
+    /* Recent Activity */
+    .activity-section {
+      max-width: 1400px;
+      margin: 0 auto 80px;
+      padding: 0 20px;
+    }
+
+    .activity-card {
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 30px;
+      border: 1px solid rgba(108, 99, 255, 0.1);
+    }
+
+    .activity-list {
+      list-style: none;
+    }
+
+    .activity-item {
+      padding: 20px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+      display: flex;
+      align-items: center;
+      gap: 15px;
+      transition: all 0.3s ease;
+    }
+
+    .activity-item:hover {
+      background: rgba(255, 255, 255, 0.03);
+      transform: translateX(5px);
+    }
+
+    .activity-item:last-child {
+      border-bottom: none;
+    }
+
+    .activity-icon {
+      width: 45px;
+      height: 45px;
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      color: white;
+      flex-shrink: 0;
+    }
+
+    .activity-icon.application {
+      background: var(--gradient-primary);
+    }
+
+    .activity-icon.interview {
+      background: var(--gradient-success);
+    }
+
+    .activity-icon.review {
+      background: var(--gradient-warning);
+    }
+
+    .activity-details h4 {
+      color: white;
+      margin-bottom: 5px;
+      font-size: 1rem;
+    }
+
+    .activity-details p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 13px;
+    }
+
+    .activity-time {
+      margin-left: auto;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.5);
+      background: rgba(255, 255, 255, 0.05);
+      padding: 5px 10px;
+      border-radius: 10px;
+    }
+
+    /* Footer */
+    .footer {
+      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding: 40px 20px;
+      margin-top: 80px;
+    }
+
+    .footer-content {
+      max-width: 1400px;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .footer-logo {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .footer-links {
+      display: flex;
+      justify-content: center;
+      gap: 30px;
+      margin-bottom: 30px;
+      flex-wrap: wrap;
+    }
+
+    .footer-link {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      font-size: 14px;
+      transition: all 0.3s ease;
+    }
+
+    .footer-link:hover {
+      color: white;
+    }
+
+    .copyright {
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 13px;
+      margin-top: 20px;
+    }
+
+    /* Floating Elements */
+    .floating-element {
+      position: absolute;
+      background: var(--gradient-primary);
+      border-radius: 50%;
+      filter: blur(20px);
+      opacity: 0.1;
+      animation: float 20s infinite linear;
+    }
+
+    .floating-element:nth-child(1) {
+      width: 200px;
+      height: 200px;
+      top: 10%;
+      right: 10%;
+      animation-delay: 0s;
+    }
+
+    .floating-element:nth-child(2) {
+      width: 150px;
+      height: 150px;
+      bottom: 20%;
+      left: 10%;
+      animation-delay: -10s;
+      background: var(--gradient-secondary);
+    }
+
+    @keyframes float {
+      0% { transform: translate(0, 0) rotate(0deg); }
+      25% { transform: translate(30px, 30px) rotate(90deg); }
+      50% { transform: translate(0, 60px) rotate(180deg); }
+      75% { transform: translate(-30px, 30px) rotate(270deg); }
+      100% { transform: translate(0, 0) rotate(360deg); }
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1024px) {
+      .hero-title {
+        font-size: 3rem;
+      }
+      
+      .navmenu {
+        gap: 15px;
+      }
+      
+      .nav-items {
+        gap: 15px;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .header-container {
+        flex-direction: column;
+        gap: 15px;
+        padding: 15px 20px;
+      }
+      
+      .navmenu {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .nav-items {
+        flex-wrap: wrap;
+        justify-content: center;
+      }
+      
+      .header-actions {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .hero-title {
+        font-size: 2.5rem;
+      }
+      
+      .hero-subtitle {
+        font-size: 1rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      
+      .actions-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .hero-stats {
+        gap: 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      .hero-title {
+        font-size: 2rem;
+      }
+      
+      .stats-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .hero-stats {
+        flex-direction: column;
+        gap: 15px;
+      }
+      
+      .footer-links {
+        flex-direction: column;
+        gap: 15px;
+      }
+    }
+
+    /* Mobile Navigation Toggle */
+    .mobile-nav-toggle {
+      display: none;
+      background: var(--gradient-primary);
+      border: none;
+      width: 45px;
+      height: 45px;
+      border-radius: 10px;
+      color: white;
+      font-size: 20px;
+      cursor: pointer;
+      align-items: center;
+      justify-content: center;
+    }
+
+    @media (max-width: 768px) {
+      .mobile-nav-toggle {
+        display: flex;
+        position: fixed;
+        top: 15px;
+        right: 20px;
+        z-index: 1001;
+      }
+      
+      .navmenu {
+        position: fixed;
+        top: 0;
+        left: -100%;
+        width: 280px;
+        height: 100vh;
+        background: rgba(15, 15, 35, 0.95);
+        backdrop-filter: blur(20px);
+        flex-direction: column;
+        padding: 80px 20px 20px;
+        transition: left 0.3s ease;
+        overflow-y: auto;
+      }
+      
+      .navmenu.active {
+        left: 0;
+      }
+      
+      .nav-items {
+        flex-direction: column;
+        width: 100%;
+      }
+      
+      .dropdown-menu {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        background: rgba(255, 255, 255, 0.05);
+        margin-top: 10px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Header -->
+  <header class="header">
+    <div class="header-container">
+      <a href="#" class="logo">
+        <div class="logo-icon">
+          <i class="fas fa-building"></i>
+        </div>
+        <div class="logo-text">
+          <div class="logo-main">JobFit AI</div>
+          <div class="logo-sub">COMPANY PORTAL</div>
+        </div>
+      </a>
+
+      <nav class="navmenu" id="navmenu">
+        <ul class="nav-items">
+          <li class="nav-item">
+            <a href="#" class="nav-link active">
+              <i class="fas fa-home"></i>
+              HOME
+            </a>
+          </li>
+          
+          <li class="nav-item dropdown">
+            <a href="#" class="nav-link dropdown-toggle">
+              <i class="fas fa-briefcase"></i>
+              VACANCY
+              <i class="fas fa-chevron-down"></i>
+            </a>
+            <div class="dropdown-menu">
+              <a href="/add_vacancy#abc" class="dropdown-item">
+                <i class="fas fa-plus-circle"></i>
+                ADD VACANCY
+              </a>
+              <a href="/view_vacancy#abc" class="dropdown-item">
+                <i class="fas fa-eye"></i>
+                VIEW VACANCY
+              </a>
+            </div>
+          </li>
+          
+          {% comment %} <li class="nav-item dropdown">
+            <a href="#" class="nav-link dropdown-toggle">
+              <i class="fas fa-users"></i>
+              CANDIDATE
+              <i class="fas fa-chevron-down"></i>
+            </a>
+            <div class="dropdown-menu">
+              <a href="/view_shortlisted_candidate#abc" class="dropdown-item">
+                <i class="fas fa-list-check"></i>
+                SHORTLISTED
+              </a>
+              <a href="/view_selected_candidate#abc" class="dropdown-item">
+                <i class="fas fa-check-circle"></i>
+                SELECTED
+              </a>
+            </div>
+          </li> {% endcomment %}
+          
+          <li class="nav-item dropdown">
+            <a href="#" class="nav-link dropdown-toggle">
+              <i class="fas fa-ellipsis-h"></i>
+              MORE
+              <i class="fas fa-chevron-down"></i>
+            </a>
+            <div class="dropdown-menu">
+              <a href="/company_view_rating_review#abc" class="dropdown-item">
+                <i class="fas fa-star"></i>
+                VIEW REVIEW
+              </a>
+              <a href="/company_change_password#abc" class="dropdown-item">
+                <i class="fas fa-key"></i>
+                CHANGE PASSWORD
+              </a>
+              <a href="/company_view_profile#abc" class="dropdown-item">
+                <i class="fas fa-key"></i>
+                PROFILE
+              </a>
+              <a href="/logout" class="dropdown-item">
+                <i class="fas fa-sign-out-alt"></i>
+                LOGOUT
+              </a>
+            </div>
+          </li>
+        </ul>
+      </nav>
+
+
+      <button class="mobile-nav-toggle" id="mobileNavToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="main">
+    <!-- Hero Section -->
+    <section class="hero-section">
+      <div class="hero-bg"></div>
+      
+      <!-- Floating Elements -->
+      <div class="floating-element"></div>
+      <div class="floating-element"></div>
+      
+      <div class="hero-content">
+        <div class="hero-tagline">WELCOME BACK</div>
+        <h1 class="hero-title">Find Your Perfect Candidate</h1>
+        <p class="hero-subtitle">
+          Leverage AI-powered interview simulations to identify and hire the best talent for your organization. 
+          Streamline your hiring process with our intelligent platform.
+        </p>
+        
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-number">{{ active_jobs }}</div>
+            <div class="stat-label">Active Jobs</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">{{ total_applications }}</div>
+            <div class="stat-label">Total Applications</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">{{ interviews_conducted }}</div>
+            <div class="stat-label">Interviews Conducted</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">{{ platform_rating }}</div>
+            <div class="stat-label">Platform Rating</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Dashboard Stats -->
+    <section class="dashboard-stats">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon vacancy">
+            <i class="fas fa-briefcase"></i>
+          </div>
+          <div class="stat-value">{{ active_vacancies }}</div>
+          <div class="stat-label-large">Active Vacancies</div>
+          <div class="stat-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>Latest positions</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon candidates">
+            <i class="fas fa-users"></i>
+          </div>
+          <div class="stat-value">{{ shortlisted_candidates }}</div>
+          <div class="stat-label-large">Shortlisted Candidates</div>
+          <div class="stat-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>Pending review</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon interviews">
+            <i class="fas fa-video"></i>
+          </div>
+          <div class="stat-value">{{ interviews_today }}</div>
+          <div class="stat-label-large">Interviews Today</div>
+          <div class="stat-trend trend-down">
+            <i class="fas fa-clock"></i>
+            <span>Scheduled interviews</span>
+          </div>
+        </div>
+        
+        <div class="stat-card">
+          <div class="stat-icon rating">
+            <i class="fas fa-star"></i>
+          </div>
+          <div class="stat-value">{{ company_rating }}</div>
+          <div class="stat-label-large">Company Rating</div>
+          <div class="stat-trend trend-up">
+            <i class="fas fa-arrow-up"></i>
+            <span>Based on reviews</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Quick Actions -->
+    <section class="quick-actions-section">
+      <div class="section-header">
+        <h2 class="section-title">Quick Actions</h2>
+        <a href="#" class="view-all">
+          View All Actions
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div>
+      
+      <div class="actions-grid">
+        <div class="action-card" onclick="window.location.href='/add_vacancy'">
+          <div class="action-icon">
+            <i class="fas fa-plus-circle"></i>
+          </div>
+          <h3 class="action-title">Post New Job</h3>
+          <p class="action-description">
+            Create and publish a new job vacancy to attract qualified candidates
+          </p>
+          <a href="/add_vacancy" class="action-btn">
+            <i class="fas fa-plus"></i>
+            Create Vacancy
+          </a>
+        </div>
+        
+        <div class="action-card" onclick="window.location.href='/view_vacancy'">
+          <div class="action-icon">
+            <i class="fas fa-eye"></i>
+          </div>
+          <h3 class="action-title">Manage Vacancies</h3>
+          <p class="action-description">
+            View, edit, or close your current job postings
+          </p>
+          <a href="/view_vacancy" class="action-btn">
+            <i class="fas fa-list"></i>
+            View All Jobs
+          </a>
+        </div>
+        
+        <div class="action-card" onclick="window.location.href='/view_shortlisted_candidate'">
+          <div class="action-icon">
+            <i class="fas fa-list-check"></i>
+          </div>
+          <h3 class="action-title">Review Candidates</h3>
+          <p class="action-description">
+            Evaluate shortlisted candidates and schedule interviews
+          </p>
+          <a href="/view_shortlisted_candidate" class="action-btn">
+            <i class="fas fa-user-check"></i>
+            View Shortlisted
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <!-- Recent Activity -->
+    <section class="activity-section" id="abc">
+      {% comment %} <div class="section-header">
+        <h2 class="section-title">Recent Activity</h2>
+        <a href="#" class="view-all">
+          View All Activity
+          <i class="fas fa-arrow-right"></i>
+        </a>
+      </div> {% endcomment %}
+      
+      <div class="activity-card">
+       {% block body %}
+
+       {% endblock %}
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="footer-content">
+      <div class="footer-logo">
+        <div class="logo-icon">
+          <i class="fas fa-building"></i>
+        </div>
+        <div class="logo-text">
+          <div class="logo-main">JobFit AI</div>
+          <div class="logo-sub">COMPANY PORTAL</div>
+        </div>
+      </div>
+      
+      <div class="footer-links">
+        <a href="#" class="footer-link">Privacy Policy</a>
+        <a href="#" class="footer-link">Terms of Service</a>
+        <a href="#" class="footer-link">Contact Support</a>
+        <a href="#" class="footer-link">Help Center</a>
+      </div>
+      
+      <div class="copyright">
+        © 2024 JobFit AI. All Rights Reserved.<br>
+        Pursue Your Passion Through Us!
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Mobile Navigation Toggle
+    const mobileNavToggle = document.getElementById('mobileNavToggle');
+    const navmenu = document.getElementById('navmenu');
+    
+    mobileNavToggle.addEventListener('click', () => {
+      navmenu.classList.toggle('active');
+      mobileNavToggle.innerHTML = navmenu.classList.contains('active') 
+        ? '<i class="fas fa-times"></i>' 
+        : '<i class="fas fa-bars"></i>';
+    });
+    
+    // Close mobile menu when clicking outside
+    document.addEventListener('click', (e) => {
+      if (!navmenu.contains(e.target) && !mobileNavToggle.contains(e.target)) {
+        navmenu.classList.remove('active');
+        mobileNavToggle.innerHTML = '<i class="fas fa-bars"></i>';
+      }
+    });
+    
+    // Notification button click
+    const notificationBtn = document.querySelector('.notification-btn');
+    notificationBtn.addEventListener('click', function() {
+      alert('Notifications feature coming soon!');
+      this.querySelector('.notification-badge').textContent = '0';
+    });
+    
+    // Add animation to stats cards
+    const statCards = document.querySelectorAll('.stat-card');
+    statCards.forEach((card, index) => {
+      card.style.animationDelay = `${index * 0.1}s`;
+    });
+    
+    // Add animation to action cards
+    const actionCards = document.querySelectorAll('.action-card');
+    actionCards.forEach((card, index) => {
+      card.style.animationDelay = `${index * 0.1}s`;
+    });
+    
+    // Add animation to activity items
+    const activityItems = document.querySelectorAll('.activity-item');
+    activityItems.forEach((item, index) => {
+      item.style.animationDelay = `${index * 0.05}s`;
+    });
+    
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function (e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        if (targetId !== '#') {
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 80,
+              behavior: 'smooth'
+            });
+          }
+        }
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,904 @@
+{% extends "admin/index.html" %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify Companies | InterviewPro Admin</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+            padding: 0px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: var(--gradient-primary);
+            border: none;
+        }
+
+        .action-btn.danger {
+            background: rgba(239, 68, 68, 0.2);
+            border-color: var(--danger-color);
+        }
+
+        .action-btn.danger:hover {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+        }
+
+        .filter-input, .filter-select {
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(108, 99, 255, 0.2);
+        }
+
+        .filter-select option {
+            background: var(--dark-color);
+            color: white;
+        }
+
+        /* Stats Cards */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card.pending .stat-number {
+            color: var(--warning-color);
+        }
+
+        .stat-card.approved .stat-number {
+            color: var(--success-color);
+        }
+
+        .stat-card.rejected .stat-number {
+            color: var(--danger-color);
+        }
+
+        .stat-card.total .stat-number {
+            color: var(--primary-color);
+        }
+
+        /* Table Container */
+        .table-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            overflow: hidden;
+        }
+
+        .table-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .table-header h3 {
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .table-search {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 12px 20px 12px 45px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Table Styles */
+        .companies-table {
+            width: 100%;
+            border-collapse: separate;
+            border-spacing: 0;
+        }
+
+        .companies-table thead th {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 18px 15px;
+            text-align: left;
+            color: white;
+            font-weight: 600;
+            border-bottom: 2px solid rgba(255, 255, 255, 0.1);
+            position: sticky;
+            top: 0;
+            backdrop-filter: blur(10px);
+        }
+
+        .companies-table tbody td {
+            padding: 20px 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: rgba(255, 255, 255, 0.8);
+            vertical-align: middle;
+        }
+
+        .companies-table tbody tr {
+            transition: all 0.3s ease;
+        }
+
+        .companies-table tbody tr:hover {
+            background: rgba(255, 255, 255, 0.03);
+            transform: translateX(5px);
+        }
+
+        /* Company Info Cell */
+        .company-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .company-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .company-details h4 {
+            color: white;
+            margin-bottom: 5px;
+            font-size: 16px;
+        }
+
+        .company-details p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Status Badge */
+        .status-badge {
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: inline-block;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .status-pending {
+            background: rgba(245, 158, 11, 0.2);
+            color: var(--warning-color);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .status-approved {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success-color);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .status-rejected {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 10px;
+            font-size: 13px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .btn-locate {
+            background: rgba(59, 130, 246, 0.2);
+            color: var(--info-color);
+            border: 1px solid rgba(59, 130, 246, 0.3);
+        }
+
+        .btn-locate:hover {
+            background: rgba(59, 130, 246, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-approve {
+            background: rgba(74, 222, 128, 0.2);
+            color: var(--success-color);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+        }
+
+        .btn-approve:hover {
+            background: rgba(74, 222, 128, 0.3);
+            transform: translateY(-2px);
+        }
+
+        .btn-reject {
+            background: rgba(239, 68, 68, 0.2);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.3);
+        }
+
+        .btn-reject:hover {
+            background: rgba(239, 68, 68, 0.3);
+            transform: translateY(-2px);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination-btn {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .pagination-btn.active {
+            background: var(--gradient-primary);
+            border: none;
+        }
+
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.disabled:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Confirmation Modal */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            backdrop-filter: blur(10px);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 30px;
+            border: 1px solid rgba(108, 99, 255, 0.2);
+            max-width: 500px;
+            width: 90%;
+            backdrop-filter: blur(20px);
+        }
+
+        .modal-header {
+            margin-bottom: 20px;
+        }
+
+        .modal-header h3 {
+            color: white;
+            font-size: 1.5rem;
+        }
+
+        .modal-body {
+            margin-bottom: 30px;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .page-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .action-buttons {
+                flex-direction: column;
+            }
+            
+            .btn {
+                justify-content: center;
+            }
+            
+            .companies-table {
+                display: block;
+                overflow-x: auto;
+            }
+            
+            .stats-overview {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Verify Companies</h1>
+                <p>Review and manage company registration requests</p>
+            </div>
+            
+           
+        </div>
+
+        <!-- Stats Overview -->
+       
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Search Company</label>
+                    <input type="text" class="filter-input" placeholder="Enter company name or email..." id="searchInput">
+                </div>
+            </div>
+        </div>
+
+        <!-- Companies Table -->
+        <div class="table-container">
+            <div class="table-header">
+                <h3>Pending Company Requests</h3>
+              
+            </div>
+            
+            {% if data %}
+            <div class="table-responsive">
+                <table class="companies-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 50px;">#</th>
+                            <th style="min-width: 300px;">Company Details</th>
+                            <th style="min-width: 200px;">Contact Information</th>
+                            <th style="min-width: 150px;">License number</th>
+                            <th style="min-width: 250px;">Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="companiesTableBody">
+                        {% for i in data %}
+                        <tr class="company-row" data-industry="{{ i.industry|default:'Technology' }}" data-date="{{ i.registration_date|date:'Y-m-d' }}">
+                            <td>{{ forloop.counter }}</td>
+                            <td>
+                                <div class="company-info">
+                                    <div class="company-avatar">
+                                        <img src="{{ i.logo }}" height="50" width="50" class="rounded-circle">
+                                    </div>
+                                    <div class="company-details">
+                                        <h4>{{ i.company_name }}</h4>
+                                        <p>{{ i.industry|default:"Technology" }} • Registered on {{ i.registration_date|default:"2024-01-01" }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>
+                                <div style="margin-bottom: 8px;">
+                                    <i class="fas fa-envelope" style="color: var(--accent-color); margin-right: 8px;"></i>
+                                    {{ i.email }}
+                                </div>
+                                <div>
+                                    <i class="fas fa-phone" style="color: var(--accent-color); margin-right: 8px;"></i>
+                                    {{ i.phone }}
+                                </div>
+                            </td>
+                            <td>
+                                <span class="status-badge status-pending">{{ i.license_no }}</span>
+                            </td>
+                            <td>
+                                <div class="action-buttons">
+                                    <a href="http://www.google.com/maps/?q={{ i.latitude }}{{ i.longitude }}" 
+                                       target="_blank" 
+                                       class="btn btn-locate"
+                                       title="View Company Location">
+                                        <i class="fas fa-map-marker-alt"></i>
+                                        Locate
+                                    </a>
+                                    
+                                    <a href="/approve_company/{{ i.LOGIN.id }}" 
+                                            class="btn btn-approve"
+                                            title="Approve Company">
+                                        <i class="fas fa-check-circle"></i>
+                                        Approve
+                                    </a>
+                                    <a href="/reject_company/{{ i.LOGIN.id }}" 
+                                            class="btn btn-reject"
+                                            title="Reject Company">
+                                        <i class="fas fa-times-circle"></i>
+                                        Reject
+                                    </a>
+                                </div>
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            
+            <!-- Pagination -->
+            
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-building"></i>
+                </div>
+                <h3>No Pending Companies</h3>
+                <p>All company registration requests have been processed.</p>
+                <a href="/admin_dashboard" class="action-btn" style="margin-top: 20px; display: inline-flex;">
+                    <i class="fas fa-tachometer-alt"></i>
+                    Go to Dashboard
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Confirmation Modal -->
+    <div class="modal" id="confirmationModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3 id="modalTitle">Confirm Action</h3>
+            </div>
+            <div class="modal-body" id="modalMessage">
+                Are you sure you want to perform this action?
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-locate" onclick="closeModal()">
+                    <i class="fas fa-times"></i>
+                    Cancel
+                </button>
+                <button class="btn btn-approve" id="confirmBtn">
+                    <i class="fas fa-check"></i>
+                    Confirm
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const tableSearch = document.getElementById('tableSearch');
+        const industryFilter = document.getElementById('industryFilter');
+        const dateFilter = document.getElementById('dateFilter');
+        const companiesTableBody = document.getElementById('companiesTableBody');
+        const companyRows = document.querySelectorAll('.company-row');
+        const confirmationModal = document.getElementById('confirmationModal');
+        const modalTitle = document.getElementById('modalTitle');
+        const modalMessage = document.getElementById('modalMessage');
+        const confirmBtn = document.getElementById('confirmBtn');
+        
+        let currentActionUrl = '';
+        
+        // Search Functionality
+        function filterTable() {
+            const searchTerm = tableSearch.value.toLowerCase();
+            const industry = industryFilter.value;
+            const date = dateFilter.value;
+            
+            companyRows.forEach(row => {
+                const companyName = row.querySelector('.company-details h4').textContent.toLowerCase();
+                const companyEmail = row.querySelector('.company-details + div').textContent.toLowerCase();
+                const companyIndustry = row.dataset.industry;
+                const companyDate = row.dataset.date;
+                
+                const matchesSearch = companyName.includes(searchTerm) || companyEmail.includes(searchTerm);
+                const matchesIndustry = !industry || companyIndustry === industry;
+                const matchesDate = !date || companyDate === date;
+                
+                if (matchesSearch && matchesIndustry && matchesDate) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        }
+        
+        // Event Listeners for Filters
+        tableSearch.addEventListener('input', filterTable);
+        industryFilter.addEventListener('change', filterTable);
+        dateFilter.addEventListener('change', filterTable);
+        
+        // Global Search (Search Input)
+        searchInput.addEventListener('input', function(e) {
+            const searchTerm = e.target.value.toLowerCase();
+            companyRows.forEach(row => {
+                const rowContent = row.textContent.toLowerCase();
+                if (rowContent.includes(searchTerm)) {
+                    row.style.display = '';
+                } else {
+                    row.style.display = 'none';
+                }
+            });
+        });
+        
+        // Confirmation Modal Functions
+        function confirmAction(url, action, companyName) {
+            currentActionUrl = url;
+            
+            if (action === 'approve') {
+                modalTitle.textContent = 'Approve Company';
+                modalMessage.innerHTML = `
+                    Are you sure you want to approve <strong>${companyName}</strong>?<br><br>
+                    <small style="color: rgba(255,255,255,0.6);">
+                        This will grant them full access to the platform.
+                    </small>
+                `;
+                confirmBtn.className = 'btn btn-approve';
+                confirmBtn.innerHTML = '<i class="fas fa-check-circle"></i> Approve';
+            } else if (action === 'reject') {
+                modalTitle.textContent = 'Reject Company';
+                modalMessage.innerHTML = `
+                    Are you sure you want to reject <strong>${companyName}</strong>?<br><br>
+                    <small style="color: rgba(255,255,255,0.6);">
+                        This action cannot be undone.
+                    </small>
+                `;
+                confirmBtn.className = 'btn btn-reject';
+                confirmBtn.innerHTML = '<i class="fas fa-times-circle"></i> Reject';
+            }
+            
+            confirmationModal.classList.add('active');
+        }
+        
+        function closeModal() {
+            confirmationModal.classList.remove('active');
+            currentActionUrl = '';
+        }
+        
+        // Handle Confirmation
+        confirmBtn.addEventListener('click', function() {
+            if (currentActionUrl) {
+                // In a real application, you would make an AJAX request here
+                // For now, we'll simulate the action
+                
+                // Show loading state
+                const originalText = confirmBtn.innerHTML;
+                confirmBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Processing...';
+                confirmBtn.disabled = true;
+                
+                // Simulate API call
+                setTimeout(() => {
+                    // Redirect to the action URL (in a real app, you might use fetch API)
+                    window.location.href = currentActionUrl;
+                    
+                    // Reset button
+                    confirmBtn.innerHTML = originalText;
+                    confirmBtn.disabled = false;
+                    closeModal();
+                }, 1000);
+            }
+        });
+        
+        // Close modal when clicking outside
+        confirmationModal.addEventListener('click', function(e) {
+            if (e.target === confirmationModal) {
+                closeModal();
+            }
+        });
+        
+        // Close modal with Escape key
+        document.addEventListener('keydown', function(e) {
+            if (e.key === 'Escape') {
+                closeModal();
+            }
+        });
+        
+        // Add hover effects to table rows
+        companyRows.forEach(row => {
+            row.addEventListener('mouseenter', function() {
+                this.style.backgroundColor = 'rgba(108, 99, 255, 0.05)';
+            });
+            
+            row.addEventListener('mouseleave', function() {
+                this.style.backgroundColor = '';
+            });
+        });
+        
+        // Initialize date filter with today's date
+        dateFilter.valueAsDate = new Date();
+        
+        // Add animation to stats cards
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            card.classList.add('animate__animated', 'animate__fadeInUp');
+        });
+        
+        // Add animation to table rows
+        companyRows.forEach((row, index) => {
+            row.style.animationDelay = `${index * 0.05}s`;
+            row.classList.add('animate__animated', 'animate__fadeIn');
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

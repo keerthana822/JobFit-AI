@@ -1,0 +1,1246 @@
+{% extends "candidate/index.html" %}
+
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Candidate Profile | Find Your Dream Job</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary: #00ffd5;
+            --primary-dark: #00ccaa;
+            --primary-light: rgba(0, 255, 213, 0.1);
+            --secondary: #ff6b9d;
+            --accent: #9c88ff;
+            --dark: #0a0a0a;
+            --light: #ffffff;
+            --gradient: linear-gradient(135deg, #00ffd5 0%, #667eea 100%);
+            --gradient-dark: linear-gradient(135deg, #000000 0%, #1a1a1a 100%);
+            --shadow: 0 10px 30px rgba(0, 255, 213, 0.15);
+            --glow: 0 0 20px rgba(0, 255, 213, 0.3);
+            --radius: 16px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+        }
+
+        body {
+            background: #000000;
+            color: #ffffff;
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 10% 20%, rgba(0, 255, 213, 0.03) 0%, transparent 40%),
+                radial-gradient(circle at 90% 80%, rgba(102, 126, 234, 0.03) 0%, transparent 40%);
+            overflow-x: hidden;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        /* Header Styles */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            position: relative;
+        }
+
+        .page-header h1 {
+            font-size: 3rem;
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 800;
+            margin-bottom: 15px;
+            background: linear-gradient(135deg, #00ffd5 0%, #667eea 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            position: relative;
+            display: inline-block;
+            text-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .page-header h1::after {
+            content: '';
+            position: absolute;
+            bottom: -10px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 150px;
+            height: 4px;
+            background: var(--gradient);
+            border-radius: 2px;
+            box-shadow: var(--glow);
+        }
+
+        .page-subtitle {
+            font-size: 1.2rem;
+            color: rgba(255, 255, 255, 0.8);
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+            font-weight: 300;
+        }
+
+        .stats-bar {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin: 30px 0;
+            flex-wrap: wrap;
+        }
+
+        .stat-item {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            min-width: 150px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-item::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 213, 0.1), transparent);
+            opacity: 0;
+            transition: opacity 0.6s ease;
+        }
+
+        .stat-item:hover {
+            transform: translateY(-10px) scale(1.05);
+            border-color: rgba(0, 255, 213, 0.3);
+            box-shadow: var(--shadow);
+        }
+
+        .stat-item:hover::before {
+            opacity: 1;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 800;
+            color: var(--primary);
+            display: block;
+            text-shadow: 0 0 10px rgba(0, 255, 213, 0.5);
+        }
+
+        .stat-label {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 500;
+        }
+
+        /* Filter Controls */
+        .filter-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            padding: 25px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: center;
+            justify-content: space-between;
+            transition: all 0.3s ease;
+        }
+
+        .filter-container:hover {
+            border-color: rgba(0, 255, 213, 0.3);
+            box-shadow: var(--shadow);
+        }
+
+        .filter-group {
+            display: flex;
+            gap: 15px;
+            align-items: center;
+        }
+
+        .filter-label {
+            font-weight: 600;
+            color: var(--primary);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-size: 0.9rem;
+        }
+
+        .filter-select {
+            padding: 12px 20px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 160px;
+        }
+
+        .filter-select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 255, 213, 0.1);
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .filter-select option {
+            background: #000000;
+            color: white;
+            padding: 10px;
+        }
+
+        .search-box {
+            flex-grow: 1;
+            max-width: 400px;
+            position: relative;
+        }
+
+        .search-input {
+            width: 100%;
+            padding: 14px 20px 14px 50px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            font-size: 1rem;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(0, 255, 213, 0.1);
+            background: rgba(0, 0, 0, 0.9);
+        }
+
+        .search-input::placeholder {
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--primary);
+            font-size: 1.2rem;
+        }
+
+        /* Grid Layout */
+        .job-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
+            gap: 30px;
+            margin-bottom: 50px;
+        }
+
+        /* Job Card */
+        .job-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            overflow: hidden;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative;
+            backdrop-filter: blur(10px);
+        }
+
+        .job-card:hover {
+            transform: translateY(-15px) scale(1.02);
+            border-color: rgba(0, 255, 213, 0.3);
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            background: rgba(0, 255, 213, 0.1);
+        }
+
+        .card-badge {
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            background: var(--gradient);
+            color: #000;
+            padding: 8px 15px;
+            border-radius: 50px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            z-index: 2;
+            box-shadow: 0 4px 15px rgba(0, 255, 213, 0.3);
+        }
+
+        .card-header {
+            padding: 30px 30px 20px;
+            background: var(--gradient-dark);
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .card-header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 100%;
+            height: 200%;
+            background: linear-gradient(45deg, transparent, rgba(0, 255, 213, 0.1), transparent);
+            transform: rotate(45deg);
+            animation: shine 3s infinite;
+        }
+
+        @keyframes shine {
+            0% { transform: translateX(-100%) rotate(45deg); }
+            100% { transform: translateX(100%) rotate(45deg); }
+        }
+
+        .college-logo {
+            width: 70px;
+            height: 70px;
+            background: rgba(0, 255, 213, 0.1);
+            border: 2px solid rgba(0, 255, 213, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 20px;
+            color: var(--primary);
+            font-size: 1.8rem;
+            font-weight: 700;
+            transition: all 0.3s ease;
+        }
+
+        .job-card:hover .college-logo {
+            transform: rotate(15deg) scale(1.1);
+            background: rgba(0, 255, 213, 0.2);
+        }
+
+        .college-name {
+            font-size: 1.5rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .college-info {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.8);
+        }
+
+        .info-item i {
+            color: var(--primary);
+            width: 16px;
+        }
+
+        .card-body {
+            padding: 25px;
+        }
+
+        .job-title {
+            font-size: 1.3rem;
+            color: white;
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+
+        .job-meta {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .meta-label {
+            font-size: 0.8rem;
+            color: rgba(255, 255, 255, 0.6);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .meta-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: white;
+        }
+
+        .salary {
+            color: var(--primary) !important;
+            font-size: 1.2rem !important;
+            text-shadow: 0 0 8px rgba(0, 255, 213, 0.3);
+        }
+
+        .skills-container {
+            margin: 20px 0;
+        }
+
+        .skills-label {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+            display: block;
+            font-weight: 500;
+        }
+
+        .skills-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .skill-tag {
+            background: rgba(0, 255, 213, 0.1);
+            color: var(--primary);
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            transition: all 0.3s ease;
+            border: 1px solid rgba(0, 255, 213, 0.2);
+        }
+
+        .skill-tag:hover {
+            background: var(--gradient);
+            color: #000;
+            transform: translateY(-2px);
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        .card-footer {
+            padding: 20px 25px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 10px;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+            text-decoration: none;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-btn::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.2), transparent);
+            transition: left 0.6s ease;
+        }
+
+        .action-btn:hover::before {
+            left: 100%;
+        }
+
+        .btn-locate {
+            background: rgba(102, 126, 234, 0.1);
+            color: white;
+            border: 1px solid rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-locate:hover {
+            background: rgba(102, 126, 234, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(102, 126, 234, 0.3);
+            border-color: rgba(102, 126, 234, 0.5);
+        }
+
+        .btn-apply {
+            background: rgba(255, 107, 157, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 107, 157, 0.3);
+        }
+
+        .btn-apply:hover {
+            background: rgba(255, 107, 157, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(255, 107, 157, 0.3);
+            border-color: rgba(255, 107, 157, 0.5);
+        }
+
+        .btn-requirements {
+            background: rgba(156, 136, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(156, 136, 255, 0.3);
+        }
+
+        .btn-requirements:hover {
+            background: rgba(156, 136, 255, 0.2);
+            transform: translateY(-3px);
+            box-shadow: 0 7px 20px rgba(156, 136, 255, 0.3);
+            border-color: rgba(156, 136, 255, 0.5);
+        }
+
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.9);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s ease;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background: rgba(26, 26, 26, 0.95);
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 600px;
+            max-height: 80vh;
+            overflow-y: auto;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
+            animation: slideUp 0.4s ease;
+            position: relative;
+            backdrop-filter: blur(20px);
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(50px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            padding: 25px 30px;
+            background: linear-gradient(135deg, rgba(0, 255, 213, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+            color: white;
+            border-radius: var(--radius) var(--radius) 0 0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .modal-title {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+        }
+
+        .close-modal {
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            color: white;
+            width: 36px;
+            height: 36px;
+            border-radius: 50%;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: all 0.3s ease;
+            font-size: 1.2rem;
+        }
+
+        .close-modal:hover {
+            background: rgba(255, 255, 255, 0.2);
+            border-color: rgba(255, 255, 255, 0.3);
+            transform: rotate(90deg);
+        }
+
+        .modal-body {
+            padding: 30px;
+        }
+
+        .requirement-section {
+            margin-bottom: 25px;
+        }
+
+        .section-title {
+            font-size: 1.1rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 2px solid rgba(0, 255, 213, 0.2);
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title i {
+            font-size: 1rem;
+        }
+
+        .qualification-list {
+            list-style: none;
+            padding-left: 5px;
+        }
+
+        .qualification-item {
+            padding: 10px 0 10px 25px;
+            position: relative;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+        }
+
+        .qualification-item:last-child {
+            border-bottom: none;
+        }
+
+        .qualification-item::before {
+            content: '✓';
+            position: absolute;
+            left: 0;
+            color: var(--primary);
+            font-weight: bold;
+            font-size: 1rem;
+        }
+
+        .qualification-type {
+            font-size: 0.9rem;
+            color: rgba(255, 255, 255, 0.7);
+            background: rgba(0, 255, 213, 0.1);
+            padding: 3px 10px;
+            border-radius: 15px;
+            font-weight: 500;
+            border: 1px solid rgba(0, 255, 213, 0.2);
+        }
+
+        .qualification-skill {
+            font-size: 1rem;
+            color: white;
+            font-weight: 500;
+        }
+
+        .no-requirements {
+            text-align: center;
+            padding: 40px 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+
+        .no-requirements i {
+            font-size: 3rem;
+            color: rgba(0, 255, 213, 0.3);
+            margin-bottom: 15px;
+        }
+
+        /* Empty State */
+        .empty-state {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 80px 40px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: var(--radius);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+        }
+
+        .empty-state-icon {
+            font-size: 80px;
+            color: rgba(0, 255, 213, 0.3);
+            margin-bottom: 20px;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+
+        .empty-state h3 {
+            font-size: 2rem;
+            color: white;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .empty-state p {
+            color: rgba(255, 255, 255, 0.8);
+            font-size: 1.1rem;
+            max-width: 500px;
+            margin: 0 auto 30px;
+            line-height: 1.6;
+        }
+
+        .refresh-btn {
+            background: var(--gradient);
+            color: #000;
+            border: none;
+            padding: 14px 35px;
+            border-radius: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 1rem;
+            position: relative;
+            overflow: hidden;
+            border: 1px solid rgba(0, 255, 213, 0.3);
+        }
+
+        .refresh-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 10px 25px rgba(0, 255, 213, 0.4);
+            border-color: rgba(0, 255, 213, 0.5);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-top: 40px;
+        }
+
+        .page-btn {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            background: rgba(255, 255, 255, 0.05);
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .page-btn:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+            transform: translateY(-3px);
+            background: rgba(0, 255, 213, 0.1);
+        }
+
+        .page-btn.active {
+            background: var(--gradient);
+            color: #000;
+            border-color: var(--primary);
+            box-shadow: var(--glow);
+        }
+
+        /* Footer */
+        .page-footer {
+            text-align: center;
+            margin-top: 50px;
+            padding-top: 30px;
+            border-top: 1px solid rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 0.9rem;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .job-grid {
+                grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+            }
+        }
+
+        @media (max-width: 768px) {
+            .job-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .filter-container {
+                flex-direction: column;
+                align-items: stretch;
+            }
+            
+            .filter-group {
+                flex-wrap: wrap;
+            }
+            
+            .search-box {
+                max-width: 100%;
+            }
+            
+            .page-header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .stats-bar {
+                gap: 15px;
+            }
+            
+            .stat-item {
+                min-width: 120px;
+                padding: 15px;
+            }
+            
+            .card-footer {
+                flex-direction: column;
+            }
+            
+            .modal-content {
+                margin: 20px;
+                max-height: 70vh;
+            }
+        }
+
+        /* Animation for cards */
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .job-card {
+            animation: slideUp 0.6s ease forwards;
+            opacity: 0;
+        }
+
+        .job-card:nth-child(1) { animation-delay: 0.1s; }
+        .job-card:nth-child(2) { animation-delay: 0.2s; }
+        .job-card:nth-child(3) { animation-delay: 0.3s; }
+        .job-card:nth-child(4) { animation-delay: 0.4s; }
+        .job-card:nth-child(5) { animation-delay: 0.5s; }
+        .job-card:nth-child(6) { animation-delay: 0.6s; }
+
+        /* Floating elements for background */
+        .floating-bg {
+            position: fixed;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-bg:nth-child(1) {
+            top: 10%;
+            right: 5%;
+            width: 300px;
+            height: 300px;
+            background: radial-gradient(circle, rgba(0, 255, 213, 0.1) 0%, transparent 70%);
+            filter: blur(60px);
+            opacity: 0.3;
+        }
+
+        .floating-bg:nth-child(2) {
+            bottom: 20%;
+            left: 5%;
+            width: 250px;
+            height: 250px;
+            background: radial-gradient(circle, rgba(102, 126, 234, 0.1) 0%, transparent 70%);
+            filter: blur(60px);
+            opacity: 0.2;
+        }
+    </style>
+</head>
+<body>
+    <!-- Background Floating Elements -->
+    <div class="floating-bg"></div>
+    <div class="floating-bg"></div>
+
+    <div class="container">
+        <!-- Header Section -->
+        <header class="page-header">
+            <h1>Find Your Dream Job</h1>
+            <p class="page-subtitle">Discover amazing career opportunities with top companies. Apply now and take the next step in your career journey.</p>
+           
+        </header>
+
+        <!-- Filter Section -->
+        <div class="filter-container">
+
+
+        <!-- Job Grid -->
+        {% if data %}
+        <div class="job-grid">
+            {% for i in data %}
+            <div class="job-card">
+
+                <div class="card-header">
+                    <div class="college-logo">
+                        {{ i.first_name|first|upper }}
+                    </div>
+                    <h2 class="college-name">{{ i.first_name }} {{ i.last_name }}</h2>
+                    
+                    <div class="college-info">
+                        <div class="info-item">
+                            <img src="{{ i.photo }}" height="150" width="150" />
+                        </div>
+                        <div class="info-item">
+                            <span>Phone : {{ i.phone }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Email : {{ i.email }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Gender : {{ i.gender }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Qualification : {{ i.qualification }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Place : {{ i.place }}</span>
+                        </div>
+                        <div class="info-item">
+                            <span>Role : {{ i.role }}</span>
+                        </div>
+                        <div align="center"><a href="/update_candidate_profile#abc">Update</a> </div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+        
+        <!-- Pagination -->
+       
+        {% else %}
+        <!-- Empty State -->
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-briefcase"></i>
+            </div>
+            <h3>No Candidate Profile Available</h3>
+        </div>
+        {% endif %}
+        
+        <!-- Footer -->
+{#        <footer class="page-footer">#}
+{#            <p>© 2024 Job Portal. All rights reserved. | {{ data|length }} opportunities waiting for you</p>#}
+{#        </footer>#}
+    </div>
+
+    <script>
+        // Interactive Features
+        document.addEventListener('DOMContentLoaded', function() {
+            // Search functionality
+            const searchInput = document.querySelector('.search-input');
+            searchInput.addEventListener('input', function(e) {
+                const searchTerm = e.target.value.toLowerCase();
+                const jobCards = document.querySelectorAll('.job-card');
+                
+                jobCards.forEach(card => {
+                    const cardText = card.textContent.toLowerCase();
+                    if (cardText.includes(searchTerm)) {
+                        card.style.display = 'block';
+                        card.style.animation = 'slideUp 0.5s ease';
+                    } else {
+                        card.style.display = 'none';
+                    }
+                });
+            });
+            
+            // Filter functionality
+            const filterSelects = document.querySelectorAll('.filter-select');
+            filterSelects.forEach(select => {
+                select.addEventListener('change', function() {
+                    // In a real application, this would filter the job cards
+                    console.log('Filter changed:', this.value);
+                });
+            });
+            
+            // Page buttons
+            const pageButtons = document.querySelectorAll('.page-btn');
+            pageButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    pageButtons.forEach(btn => btn.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+            
+            // Refresh button
+            const refreshBtn = document.querySelector('.refresh-btn');
+            if (refreshBtn) {
+                refreshBtn.addEventListener('click', function() {
+                    this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Refreshing...';
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1000);
+                });
+            }
+            
+            // Card hover effects enhancement
+            const cards = document.querySelectorAll('.job-card');
+            cards.forEach(card => {
+                card.addEventListener('mouseenter', function() {
+                    this.style.zIndex = '10';
+                });
+                
+                card.addEventListener('mouseleave', function() {
+                    this.style.zIndex = '1';
+                });
+            });
+            
+            // Skill tags hover effect
+            const skillTags = document.querySelectorAll('.skill-tag');
+            skillTags.forEach(tag => {
+                tag.addEventListener('mouseenter', function() {
+                    this.style.transform = 'translateY(-3px) scale(1.1)';
+                });
+                
+                tag.addEventListener('mouseleave', function() {
+                    this.style.transform = 'translateY(0) scale(1)';
+                });
+            });
+            
+            // Apply button confirmation
+            const applyButtons = document.querySelectorAll('.btn-apply');
+            applyButtons.forEach(button => {
+                button.addEventListener('click', function(e) {
+                    const jobTitle = this.closest('.job-card').querySelector('.job-title').textContent;
+                    const collegeName = this.closest('.job-card').querySelector('.college-name').textContent;
+                    
+                    if (confirm(`Apply for ${jobTitle} at ${collegeName}?`)) {
+                        this.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Applying...';
+                        this.style.background = 'linear-gradient(135deg, #666 0%, #888 100%)';
+                    } else {
+                        e.preventDefault();
+                    }
+                });
+            });
+            
+            // Requirements Modal Functionality
+            const modal = document.getElementById('requirementsModal');
+            const closeModal = document.getElementById('closeModal');
+            const modalBody = document.getElementById('modalBody');
+            const requirementButtons = document.querySelectorAll('.view-requirements-btn');
+            
+            // Function to load requirements via AJAX
+            function loadRequirements(vacancyId, collegeName, jobTitle) {
+                // Show loading state
+                modalBody.innerHTML = `
+                    <div style="text-align: center; padding: 40px;">
+                        <i class="fas fa-spinner fa-spin" style="font-size: 2rem; color: var(--primary); margin-bottom: 20px;"></i>
+                        <p style="color: rgba(255,255,255,0.8)">Loading requirements...</p>
+                    </div>
+                `;
+                
+                // Fetch requirements data
+                fetch(`/get_requirements/${vacancyId}/`)
+                    .then(response => {
+                        if (!response.ok) {
+                            throw new Error('Network response was not ok');
+                        }
+                        return response.json();
+                    })
+                    .then(data => {
+                        if (data.success) {
+                            displayRequirements(data.requirements, collegeName, jobTitle);
+                        } else {
+                            modalBody.innerHTML = `
+                                <div class="no-requirements">
+                                    <i class="fas fa-exclamation-circle"></i>
+                                    <h3>No Requirements Found</h3>
+                                    <p>This job posting doesn't have specific requirements listed.</p>
+                                </div>
+                            `;
+                        }
+                    })
+                    .catch(error => {
+                        console.error('Error fetching requirements:', error);
+                        modalBody.innerHTML = `
+                            <div class="no-requirements">
+                                <i class="fas fa-exclamation-triangle"></i>
+                                <h3>Error Loading Requirements</h3>
+                                <p>Unable to load requirements. Please try again later.</p>
+                            </div>
+                        `;
+                    });
+            }
+            
+            // Function to display requirements in modal
+            function displayRequirements(requirements, collegeName, jobTitle) {
+                let requirementsHtml = '';
+                
+                if (requirements && requirements.length > 0) {
+                    // Group by qualification type
+                    const groupedByType = {};
+                    requirements.forEach(req => {
+                        const type = req.type || 'General';
+                        if (!groupedByType[type]) {
+                            groupedByType[type] = [];
+                        }
+                        groupedByType[type].push(req);
+                    });
+                    
+                    // Build HTML for each type
+                    Object.keys(groupedByType).forEach(type => {
+                        requirementsHtml += `
+                            <div class="requirement-section">
+                                <h4 class="section-title">
+                                    <i class="fas fa-graduation-cap"></i>
+                                    ${type} Requirements
+                                </h4>
+                                <ul class="qualification-list">
+                                    ${groupedByType[type].map(req => `
+                                        <li class="qualification-item">
+                                            <span class="qualification-skill">${req.qualification_skill}</span>
+                                        </li>
+                                    `).join('')}
+                                </ul>
+                            </div>
+                        `;
+                    });
+                } else {
+                    requirementsHtml = `
+                        <div class="no-requirements">
+                            <i class="fas fa-exclamation-circle"></i>
+                            <h3>No Specific Requirements</h3>
+                            <p>This position doesn't have specific qualification requirements listed.</p>
+                        </div>
+                    `;
+                }
+                
+                modalBody.innerHTML = requirementsHtml;
+            }
+            
+            // Add click event to all requirements buttons
+            requirementButtons.forEach(button => {
+                button.addEventListener('click', function() {
+                    const vacancyId = this.getAttribute('data-vacancy-id');
+                    const collegeName = this.getAttribute('data-college-name');
+                    const jobTitle = this.getAttribute('data-job-title');
+                    
+                    // Update modal title
+                    document.querySelector('.modal-title').textContent = 
+                        `Requirements for ${jobTitle} at ${collegeName}`;
+                    
+                    // Load requirements
+                    loadRequirements(vacancyId, collegeName, jobTitle);
+                    
+                    // Show modal
+                    modal.style.display = 'flex';
+                    document.body.style.overflow = 'hidden';
+                });
+            });
+            
+            // Close modal when clicking X
+            closeModal.addEventListener('click', function() {
+                modal.style.display = 'none';
+                document.body.style.overflow = 'auto';
+            });
+            
+            // Close modal when clicking outside
+            modal.addEventListener('click', function(e) {
+                if (e.target === modal) {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+            
+            // Close modal with Escape key
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Escape' && modal.style.display === 'flex') {
+                    modal.style.display = 'none';
+                    document.body.style.overflow = 'auto';
+                }
+            });
+        });
+        
+        // Animate stats counter
+        function animateCounter(element, target) {
+            let current = 0;
+            const increment = target / 50;
+            const timer = setInterval(() => {
+                current += increment;
+                if (current >= target) {
+                    element.textContent = target;
+                    clearInterval(timer);
+                } else {
+                    element.textContent = Math.floor(current);
+                }
+            }, 30);
+        }
+        
+        // Start animation when page loads
+        window.addEventListener('load', function() {
+            const statNumbers = document.querySelectorAll('.stat-number');
+            statNumbers.forEach(stat => {
+                const target = parseInt(stat.textContent);
+                animateCounter(stat, target);
+            });
+            
+            // Add floating animation to background elements
+            const floatingElements = document.querySelectorAll('.floating-bg');
+            floatingElements.forEach((el, index) => {
+                el.style.animation = `float ${15 + index * 5}s infinite linear`;
+            });
+        });
+        
+        // Add floating animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes float {
+                0% { transform: translate(0, 0) rotate(0deg) scale(1); }
+                25% { transform: translate(50px, 50px) rotate(90deg) scale(1.1); }
+                50% { transform: translate(0, 100px) rotate(180deg) scale(1); }
+                75% { transform: translate(-50px, 50px) rotate(270deg) scale(0.9); }
+                100% { transform: translate(0, 0) rotate(360deg) scale(1); }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>
+
+{% endblock %}

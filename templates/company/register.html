@@ -1,0 +1,108 @@
+{% extends 'company/index.html' %}
+{% block body %}
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Untitled Document</title>
+     <style>
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even){background-color: #f2f2f2}
+
+th {
+  background-color: #04AA6D;
+  color: white;
+}
+</style>
+</head>
+
+<body><form action="/register_company_post" method="post"><table width="282" border="1">
+  <tr>
+    <td colspan="2" scope="row">REGISTER</td>
+    </tr>
+  <tr>
+    <td width="175" scope="row">NAME :</td>
+    <td width="91"><label for="textfield"></label>
+      <input type="text" name="name" id="textfield"pattern="^[a-zA-Z\s]{2,50}$" required
+         oninvalid="this.setCustomValidity('Please enter a valid name (2-50 letters only)')"
+         oninput="this.setCustomValidity('')" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">PLACE :</td>
+    <td><label for="textfield2"></label>
+      <input type="text" name="place" id="textfield2" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">PHONE :</td>
+    <td><label for="textfield3"></label>
+      <input type="text" name="phone" id="textfield3"pattern="[6-9][0-9]{9}" required
+         oninvalid="this.setCustomValidity('Please enter a valid 10-digit Indian phone number')"
+         oninput="this.setCustomValidity('')" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">IMG :</td>
+    <td><label for="textfield4"></label>
+      <input type="file" name="photo" id="textfield4" required/></td>
+  </tr>
+  <tr>
+    <td scope="row">EMAIL   :</td>
+    <td><label for="textfield5"></label>
+      <input type="text" name="Email" id="textfield5"  pattern="^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$" required
+         oninvalid="this.setCustomValidity('Please enter a valid email (e.g., user@example.com)')"
+         oninput="this.setCustomValidity('')"required /></td>
+  </tr>
+  <tr>
+    <td scope="row">LICENSE NO  :</td>
+    <td><label for="textfield6"></label>
+      <input type="text" name="License No " id="textfield6" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">ESTD.YEAR :</td>
+    <td><label for="textfield7"></label>
+      <input type="text" name="Estd.Year" id="textfield7" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">LATITUDE :</td>
+    <td><label for="textfield8"></label>
+      <input type="text" name="Latitude" id="textfield8" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">LONGITUDE :</td>
+    <td><label for="textfield9"></label>
+      <input type="text" name="Longitude" id=" textfield9"  required/></td>
+  </tr>
+  <tr>
+    <td scope="row">PASSWORD :</td>
+    <td><label for="textfield10"></label>
+      <input type="text" name="Password" id=" textfield10"pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+         title="Must contain at least one number and one uppercase and lowercase letter, and at least 8 or more characters"
+         required
+         oninvalid="this.setCustomValidity('Password must contain at least one number, one uppercase and lowercase letter, and be at least 8 characters long')"
+         oninput="this.setCustomValidity('')" required /></td>
+  </tr>
+  <tr>
+    <td scope="row">CONFIRM PASSWORD :</td>
+    <td><label for="textfield11"></label>
+      <input type="text" name="Confirm" id=" textfield11" pattern="(?=.*\d)(?=.*[a-z])(?=.*[A-Z]).{8,}"
+         title="Must contain at least one number and one uppercase and lowercase letter, and at least 8 or more characters"
+         required
+         oninvalid="this.setCustomValidity('Password must contain at least one number, one uppercase and lowercase letter, and be at least 8 characters long')"
+         oninput="this.setCustomValidity('')" required/></td>
+  </tr>
+  <tr>
+    <td colspan="2" scope="row"><input type="submit" name="REGISTER" id="REGISTER" value="Submit" /></td>
+    </tr>
+</table>
+</form>
+</body>
+</html>
+{% endblock %}

@@ -1,0 +1,1059 @@
+{% extends "admin/index.html" %}
+{% block body %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Company Reviews | InterviewPro Admin</title>
+    
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            background-image: 
+                radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+                radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%);
+            background-attachment: fixed;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 40px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #fff 0%, var(--accent-color) 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+        }
+
+        .page-title p {
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 1rem;
+        }
+
+        .page-actions {
+            display: flex;
+            gap: 15px;
+        }
+
+        .action-btn {
+            padding: 12px 25px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s ease;
+            font-weight: 500;
+        }
+
+        .action-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+            transform: translateY(-2px);
+        }
+
+        .action-btn.primary {
+            background: var(--gradient-primary);
+            border: none;
+        }
+
+        /* Stats Cards */
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 15px;
+            padding: 20px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+        }
+
+        .stat-number {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.7);
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .stat-card.total .stat-number {
+            color: var(--primary-color);
+        }
+
+        .stat-card.avg-rating .stat-number {
+            color: var(--warning-color);
+        }
+
+        .stat-card.companies .stat-number {
+            color: var(--success-color);
+        }
+
+        .stat-card.students .stat-number {
+            color: var(--accent-color);
+        }
+
+        /* Filter Section */
+        .filter-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+            margin-bottom: 30px;
+        }
+
+        .filter-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .filter-header h3 {
+            font-size: 1.2rem;
+            color: white;
+        }
+
+        .clear-filters {
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            padding: 8px 15px;
+            color: white;
+            font-size: 14px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .clear-filters:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .filter-label {
+            font-size: 14px;
+            color: rgba(255, 255, 255, 0.8);
+            font-weight: 600;
+        }
+
+        .filter-input, .filter-select {
+            padding: 14px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 15px;
+            transition: all 0.3s ease;
+        }
+
+        .filter-input:focus, .filter-select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+            box-shadow: 0 10px 25px rgba(108, 99, 255, 0.2);
+        }
+
+        .filter-select option {
+            background: var(--dark-color);
+            color: white;
+        }
+
+        /* Rating Filter */
+        .rating-filter-group {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .rating-options {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .rating-option {
+            padding: 10px 20px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .rating-option:hover {
+            background: rgba(108, 99, 255, 0.15);
+        }
+
+        .rating-option.active {
+            background: var(--gradient-warning);
+            color: white;
+            border: none;
+        }
+
+        /* Reviews Container */
+        .reviews-container {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 20px;
+            padding: 25px;
+            border: 1px solid rgba(108, 99, 255, 0.1);
+        }
+
+        .reviews-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .reviews-header h3 {
+            font-size: 1.3rem;
+            color: white;
+        }
+
+        .reviews-search {
+            position: relative;
+        }
+
+        .search-input {
+            padding: 12px 20px 12px 45px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: white;
+            font-size: 14px;
+            width: 300px;
+            transition: all 0.3s ease;
+        }
+
+        .search-input:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.12);
+        }
+
+        .search-icon {
+            position: absolute;
+            left: 15px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        /* Review Cards */
+        .review-cards {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .review-card {
+            background: rgba(255, 255, 255, 0.03);
+            border-radius: 15px;
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            padding: 25px;
+            transition: all 0.3s ease;
+        }
+
+        .review-card:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(108, 99, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .reviewer-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .reviewer-avatar {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: var(--gradient-primary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 20px;
+            flex-shrink: 0;
+        }
+
+        .reviewer-details h4 {
+            color: white;
+            margin-bottom: 5px;
+            font-size: 1.1rem;
+        }
+
+        .reviewer-details p {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.6);
+        }
+
+        .review-meta {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 8px;
+        }
+
+        .review-date {
+            font-size: 13px;
+            color: rgba(255, 255, 255, 0.5);
+            background: rgba(255, 255, 255, 0.05);
+            padding: 5px 12px;
+            border-radius: 20px;
+        }
+
+        /* Rating Stars */
+        .rating-stars {
+            display: flex;
+            align-items: center;
+            gap: 3px;
+        }
+
+        .star {
+            color: #FFD700;
+            font-size: 18px;
+        }
+
+        .rating-value {
+            font-size: 14px;
+            color: var(--warning-color);
+            margin-left: 8px;
+            font-weight: 600;
+            background: rgba(245, 158, 11, 0.1);
+            padding: 3px 10px;
+            border-radius: 12px;
+        }
+
+        /* Review Content */
+        .review-content {
+            margin-bottom: 20px;
+        }
+
+        .review-text {
+            color: rgba(255, 255, 255, 0.8);
+            line-height: 1.6;
+            font-size: 15px;
+        }
+
+        /* Company Info */
+        .company-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 12px;
+            border-left: 4px solid var(--accent-color);
+        }
+
+        .company-icon {
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            background: var(--gradient-secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+            flex-shrink: 0;
+        }
+
+        .company-details h5 {
+            color: white;
+            margin-bottom: 3px;
+            font-size: 14px;
+        }
+
+        .company-details p {
+            font-size: 12px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+
+        /* Review Actions */
+        .review-actions {
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            margin-top: 20px;
+            padding-top: 20px;
+            border-top: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .action-btn-small {
+            padding: 8px 15px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: none;
+            font-family: 'Inter', sans-serif;
+        }
+
+        .action-btn-small.flag {
+            background: rgba(239, 68, 68, 0.1);
+            color: var(--danger-color);
+            border: 1px solid rgba(239, 68, 68, 0.2);
+        }
+
+        .action-btn-small.flag:hover {
+            background: rgba(239, 68, 68, 0.2);
+        }
+
+        .action-btn-small.reply {
+            background: rgba(54, 209, 220, 0.1);
+            color: var(--accent-color);
+            border: 1px solid rgba(54, 209, 220, 0.2);
+        }
+
+        .action-btn-small.reply:hover {
+            background: rgba(54, 209, 220, 0.2);
+        }
+
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 20px;
+        }
+
+        .empty-icon {
+            font-size: 64px;
+            color: rgba(255, 255, 255, 0.1);
+            margin-bottom: 20px;
+        }
+
+        .empty-state h3 {
+            color: rgba(255, 255, 255, 0.5);
+            margin-bottom: 10px;
+        }
+
+        .empty-state p {
+            color: rgba(255, 255, 255, 0.3);
+        }
+
+        /* Pagination */
+        .pagination {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 10px;
+            margin-top: 30px;
+        }
+
+        .pagination-btn {
+            padding: 10px 18px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            color: white;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .pagination-btn:hover {
+            background: rgba(108, 99, 255, 0.2);
+            border-color: var(--primary-color);
+        }
+
+        .pagination-btn.active {
+            background: var(--gradient-primary);
+            border: none;
+        }
+
+        .pagination-btn.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .pagination-btn.disabled:hover {
+            background: rgba(255, 255, 255, 0.05);
+            border-color: rgba(255, 255, 255, 0.1);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 1200px) {
+            .page-header {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 20px;
+            }
+            
+            .page-actions {
+                width: 100%;
+                justify-content: flex-start;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+            
+            .page-title h1 {
+                font-size: 2rem;
+            }
+            
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-input {
+                width: 100%;
+            }
+            
+            .review-header {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .review-meta {
+                align-items: flex-start;
+            }
+            
+            .rating-options {
+                justify-content: center;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .stats-overview {
+                grid-template-columns: 1fr;
+            }
+            
+            .action-btn {
+                padding: 10px 15px;
+                font-size: 14px;
+            }
+            
+            .reviewer-info {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            
+            .rating-stars {
+                flex-wrap: wrap;
+            }
+            
+            .review-actions {
+                flex-direction: column;
+            }
+            
+            .action-btn-small {
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Company Reviews</h1>
+                <p>Manage and view all student reviews for companies</p>
+            </div>
+            
+            {% comment %} <div class="page-actions">
+                <a href="/admin_dashboard" class="action-btn">
+                    <i class="fas fa-arrow-left"></i>
+                    Dashboard
+                </a>
+                <a href="/viewfeedback" class="action-btn primary">
+                    <i class="fas fa-comments"></i>
+                    All Feedback
+                </a>
+            </div> {% endcomment %}
+        </div>
+
+        {% comment %} <!-- Stats Overview -->
+        <div class="stats-overview">
+            <div class="stat-card total">
+                <div class="stat-number">{{ res|length }}</div>
+                <div class="stat-label">Total Reviews</div>
+            </div>
+            <div class="stat-card avg-rating">
+                <div class="stat-number">
+                    {% if res %}
+                        {% with sum_rating=0 %}
+                            {% for v in res %}
+                                {% with sum_rating=sum_rating|add:v.rating %}
+                                {% endwith %}
+                            {% endfor %}
+                            {% with avg_rating=sum_rating|floatformat:1 %}
+                                {{ avg_rating }}
+                            {% endwith %}
+                        {% endwith %}
+                    {% else %}
+                        0.0
+                    {% endif %}
+                </div>
+                <div class="stat-label">Avg Rating</div>
+            </div>
+            <div class="stat-card companies">
+                <div class="stat-number">
+                    {% with companies=res|dictsortreversed:"COMPANY.company_name"|length %}
+                        {{ companies }}
+                    {% endwith %}
+                </div>
+                <div class="stat-label">Companies</div>
+            </div>
+            <div class="stat-card students">
+                <div class="stat-number">
+                    {% with students=res|dictsortreversed:"STUDENT.first_name"|length %}
+                        {{ students }}
+                    {% endwith %}
+                </div>
+                <div class="stat-label">Students</div>
+            </div>
+        </div> {% endcomment %}
+
+        <!-- Filter Section -->
+        <div class="filter-section">
+            <div class="filter-header">
+                <h3>Filter Reviews</h3>
+                <button class="clear-filters" id="clearFilters">
+                    <i class="fas fa-filter-circle-xmark"></i>
+                    Clear Filters
+                </button>
+            </div>
+            
+            <div class="filter-grid">
+                <div class="filter-group">
+                    <label class="filter-label">Search Reviews</label>
+                    <input type="text" class="filter-input" placeholder="Search in reviews..." id="searchInput">
+                </div>
+                
+               
+                
+                <div class="rating-filter-group">
+                    <label class="filter-label">Rating</label>
+                    <div class="rating-options">
+                        <div class="rating-option" data-rating="5">
+                            <i class="fas fa-star"></i> 5 Stars
+                        </div>
+                        <div class="rating-option" data-rating="4">
+                            <i class="fas fa-star"></i> 4+ Stars
+                        </div>
+                        <div class="rating-option" data-rating="3">
+                            <i class="fas fa-star"></i> 3+ Stars
+                        </div>
+                        <div class="rating-option active" data-rating="0">
+                            All Ratings
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Reviews Container -->
+        <div class="reviews-container">
+            <div class="reviews-header">
+                <h3>All Reviews ({{ res|length }})</h3>
+                <div class="reviews-search">
+                    <i class="fas fa-search search-icon"></i>
+                    <input type="text" class="search-input" placeholder="Search reviews..." id="reviewsSearch">
+                </div>
+            </div>
+            
+            {% if res %}
+            <div class="review-cards" id="reviewCards">
+                {% for v in res %}
+                <div class="review-card" 
+                     data-review="{{ v.review|lower }}"
+                     data-student="{{ v.STUDENT.first_name|lower }}"
+                     data-company="{{ v.COMPANY.company_name|lower }}"
+                     data-rating="{{ v.rating }}"
+                     data-date="{{ v.date }}">
+                    <div class="review-header">
+                        <div class="reviewer-info">
+                            <div class="reviewer-avatar">
+                                <i class="fas fa-user-graduate"></i>
+                            </div>
+                            <div class="reviewer-details">
+                                <h4>{{ v.STUDENT.first_name }} {{ v.STUDENT.last_name|default:"" }}</h4>
+                                <p>Student Reviewer</p>
+                            </div>
+                        </div>
+                        
+                        <div class="review-meta">
+                            <div class="rating-stars">
+                                {% for i in "12345"|make_list %}
+                                    {% if forloop.counter <= v.rating %}
+                                        <i class="fas fa-star star"></i>
+                                    {% else %}
+                                        <i class="far fa-star star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                                <span class="rating-value">{{ v.rating }}.0</span>
+                            </div>
+                            <div class="review-date">
+                                <i class="far fa-calendar"></i>
+                                {{ v.date }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="review-content">
+                        <p class="review-text">{{ v.review }}</p>
+                    </div>
+                    
+                    {% comment %} <div class="company-info">
+                        <div class="company-icon">
+                            <i class="fas fa-building"></i>
+                        </div>
+                        <div class="company-details">
+                            <h5>{{ v.COMPANY.company_name }}</h5>
+                            <p>Reviewed Company</p>
+                        </div>
+                    </div>
+                     {% endcomment %}
+                   
+                </div>
+                {% endfor %}
+            </div>
+            
+            <!-- Pagination -->
+           
+            {% else %}
+            <!-- Empty State -->
+            <div class="empty-state">
+                <div class="empty-icon">
+                    <i class="fas fa-comments"></i>
+                </div>
+                <h3>No Reviews Found</h3>
+                <p>There are currently no reviews for companies in the system.</p>
+                <a href="/viewverifiedcompany" class="action-btn" style="margin-top: 20px; display: inline-flex;">
+                    <i class="fas fa-building"></i>
+                    View Companies
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <script>
+        // DOM Elements
+        const searchInput = document.getElementById('searchInput');
+        const reviewsSearch = document.getElementById('reviewsSearch');
+        const companyFilter = document.getElementById('companyFilter');
+        const ratingOptions = document.querySelectorAll('.rating-option');
+        const clearFiltersBtn = document.getElementById('clearFilters');
+        const reviewCards = document.querySelectorAll('.review-card');
+        
+        // Current filters
+        let currentFilters = {
+            search: '',
+            company: '',
+            rating: 0
+        };
+        
+        // Filter Reviews
+        function filterReviews() {
+            const searchTerm = searchInput.value.toLowerCase() || reviewsSearch.value.toLowerCase();
+            const company = companyFilter.value.toLowerCase();
+            const rating = currentFilters.rating;
+            
+            reviewCards.forEach(card => {
+                const reviewText = card.dataset.review;
+                const studentName = card.dataset.student;
+                const companyName = card.dataset.company;
+                const reviewRating = parseInt(card.dataset.rating);
+                
+                const matchesSearch = searchTerm === '' || 
+                    reviewText.includes(searchTerm) || 
+                    studentName.includes(searchTerm);
+                
+                const matchesCompany = company === '' || 
+                    companyName.includes(company);
+                
+                const matchesRating = rating === 0 || 
+                    reviewRating >= rating;
+                
+                if (matchesSearch && matchesCompany && matchesRating) {
+                    card.style.display = 'block';
+                } else {
+                    card.style.display = 'none';
+                }
+            });
+            
+            // Update active review count
+            updateVisibleCount();
+        }
+        
+        // Update visible review count
+        function updateVisibleCount() {
+            const visibleReviews = document.querySelectorAll('.review-card[style*="display: block"]').length;
+            const totalReviews = reviewCards.length;
+            
+            // Update header count
+            const header = document.querySelector('.reviews-header h3');
+            if (header) {
+                header.textContent = `All Reviews (${visibleReviews} of ${totalReviews})`;
+            }
+        }
+        
+        // Rating Filter
+        ratingOptions.forEach(option => {
+            option.addEventListener('click', function() {
+                // Remove active class from all options
+                ratingOptions.forEach(opt => opt.classList.remove('active'));
+                
+                // Add active class to clicked option
+                this.classList.add('active');
+                
+                // Update rating filter
+                currentFilters.rating = parseInt(this.dataset.rating) || 0;
+                
+                // Apply filters
+                filterReviews();
+            });
+        });
+        
+        // Event Listeners for Filters
+        searchInput.addEventListener('input', filterReviews);
+        reviewsSearch.addEventListener('input', filterReviews);
+        companyFilter.addEventListener('change', filterReviews);
+        
+        // Clear Filters
+        clearFiltersBtn.addEventListener('click', function() {
+            searchInput.value = '';
+            reviewsSearch.value = '';
+            companyFilter.value = '';
+            
+            // Reset rating filter
+            ratingOptions.forEach(opt => opt.classList.remove('active'));
+            ratingOptions[3].classList.add('active'); // "All Ratings" option
+            currentFilters.rating = 0;
+            
+            // Apply filters
+            filterReviews();
+            
+            // Show notification
+            showNotification('All filters cleared successfully!', 'success');
+        });
+        
+        // Flag Review Function
+        function flagReview(reviewId) {
+            if (confirm('Are you sure you want to flag this review for inappropriate content?')) {
+                // In a real application, you would make an AJAX request here
+                showNotification('Review has been flagged for review!', 'warning');
+                
+                // Simulate API call
+                setTimeout(() => {
+                    showNotification('Review has been reviewed and appropriate action taken.', 'success');
+                }, 2000);
+            }
+        }
+        
+        // Reply to Review Function
+        function replyToReview(reviewId) {
+            const reply = prompt('Enter your reply to this review:');
+            if (reply) {
+                // In a real application, you would make an AJAX request here
+                showNotification('Reply submitted successfully!', 'success');
+            }
+        }
+        
+        // Review Card Animation
+        reviewCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+            
+            // Add hover effect
+            card.addEventListener('mouseenter', function() {
+                this.style.transform = 'translateX(10px)';
+            });
+            
+            card.addEventListener('mouseleave', function() {
+                this.style.transform = 'translateX(0)';
+            });
+        });
+        
+        // Stats Cards Animation
+        const statCards = document.querySelectorAll('.stat-card');
+        statCards.forEach((card, index) => {
+            card.style.animationDelay = `${index * 0.1}s`;
+        });
+        
+        // Notification Function
+        function showNotification(message, type = 'info') {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.className = `notification ${type}`;
+            notification.innerHTML = `
+                <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                <span>${message}</span>
+                <i class="fas fa-times close-notification"></i>
+            `;
+            
+            // Add styles
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                background: ${type === 'success' ? 'rgba(74, 222, 128, 0.9)' : type === 'warning' ? 'rgba(245, 158, 11, 0.9)' : 'rgba(59, 130, 246, 0.9)'};
+                color: white;
+                padding: 15px 25px;
+                border-radius: 10px;
+                display: flex;
+                align-items: center;
+                gap: 10px;
+                z-index: 1000;
+                backdrop-filter: blur(10px);
+                animation: slideIn 0.3s ease;
+            `;
+            
+            // Add keyframe animation
+            const style = document.createElement('style');
+            style.textContent = `
+                @keyframes slideIn {
+                    from {
+                        transform: translateX(100%);
+                        opacity: 0;
+                    }
+                    to {
+                        transform: translateX(0);
+                        opacity: 1;
+                    }
+                }
+            `;
+            document.head.appendChild(style);
+            
+            // Close button functionality
+            const closeBtn = notification.querySelector('.close-notification');
+            closeBtn.addEventListener('click', () => {
+                notification.style.animation = 'slideOut 0.3s ease';
+                setTimeout(() => notification.remove(), 300);
+            });
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.style.animation = 'slideOut 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }
+            }, 3000);
+            
+            document.body.appendChild(notification);
+        }
+        
+        // Initialize filters
+        filterReviews();
+    </script>
+</body>
+</html>
+{% endblock %}

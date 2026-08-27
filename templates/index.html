@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta content="width=device-width, initial-scale=1.0" name="viewport">
+  <title>JobFit AI | AI-Powered Interview Simulator</title>
+  
+  <!-- Fonts -->
+  <link href="https://fonts.googleapis.com" rel="preconnect">
+  <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <!-- Bootstrap Icons -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+  <style>
+    :root {
+      --primary-color: #6C63FF;
+      --secondary-color: #FF6584;
+      --accent-color: #36D1DC;
+      --dark-color: #0F0F23;
+      --light-color: #F9F9FF;
+      --glass-bg: rgba(255, 255, 255, 0.1);
+      --glass-border: rgba(255, 255, 255, 0.2);
+      --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+      --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+      --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background: var(--dark-color);
+      color: var(--light-color);
+      overflow-x: hidden;
+      background-image: 
+        radial-gradient(circle at 20% 80%, rgba(108, 99, 255, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(255, 101, 132, 0.1) 0%, transparent 50%);
+      background-attachment: fixed;
+    }
+
+    h1, h2, h3, h4 {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 700;
+    }
+
+    /* ===== ULTRA MODERN HEADER ===== */
+    .modern-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      z-index: 1000;
+      padding: 15px 0;
+      transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+      background: rgba(15, 15, 35, 0.85);
+      backdrop-filter: blur(25px) saturate(180%);
+      -webkit-backdrop-filter: blur(25px) saturate(180%);
+      border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+    }
+
+    .modern-header.scrolled {
+      padding: 10px 0;
+      background: rgba(15, 15, 35, 0.95);
+      border-bottom: 1px solid rgba(108, 99, 255, 0.3);
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    /* Header Container */
+    .header-container {
+      max-width: 1400px;
+      margin: 0 auto;
+      padding: 0 40px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    /* Logo Design */
+    .logo-container {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      position: relative;
+    }
+
+    .logo-icon {
+      width: 50px;
+      height: 50px;
+      background: var(--gradient-primary);
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 10px 25px rgba(108, 99, 255, 0.4);
+      animation: logoPulse 4s ease-in-out infinite;
+    }
+
+    @keyframes logoPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+
+    .logo-icon::before {
+      content: '';
+      position: absolute;
+      width: 200%;
+      height: 200%;
+      background: var(--gradient-secondary);
+      animation: rotate 10s linear infinite;
+    }
+
+    @keyframes rotate {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    .logo-icon i {
+      font-size: 24px;
+      color: white;
+      position: relative;
+      z-index: 2;
+    }
+
+    .logo-text {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .logo-main {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(135deg, #fff 30%, var(--accent-color) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      letter-spacing: 1px;
+      line-height: 1;
+    }
+
+    .logo-sub {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--accent-color);
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-top: 4px;
+    }
+
+    /* Navigation */
+    .nav-container {
+      display: flex;
+      align-items: center;
+      gap: 40px;
+    }
+
+    .nav-menu {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+    }
+
+    .nav-item {
+      position: relative;
+    }
+
+    .nav-link {
+      font-family: 'Manrope', sans-serif;
+      font-weight: 600;
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      padding: 12px 22px;
+      border-radius: 12px;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      position: relative;
+      overflow: hidden;
+      font-size: 15px;
+      letter-spacing: 0.5px;
+    }
+
+    .nav-link::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-primary);
+      opacity: 0.1;
+      transition: left 0.5s ease;
+    }
+
+    .nav-link:hover::before {
+      left: 0;
+    }
+
+    .nav-link:hover {
+      color: white;
+      background: rgba(108, 99, 255, 0.15);
+      transform: translateY(-2px);
+    }
+
+    .nav-link.active {
+      color: white;
+      background: rgba(108, 99, 255, 0.25);
+      box-shadow: 0 5px 15px rgba(108, 99, 255, 0.3);
+    }
+
+    .nav-link i {
+      font-size: 16px;
+      transition: transform 0.3s ease;
+    }
+
+    .nav-link:hover i {
+      transform: scale(1.2);
+    }
+
+    /* Dropdown */
+    .nav-dropdown {
+      position: relative;
+    }
+
+    .dropdown-content {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      min-width: 220px;
+      background: rgba(20, 20, 40, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      border-radius: 16px;
+      padding: 15px;
+      margin-top: 10px;
+      opacity: 0;
+      visibility: hidden;
+      transform: translateY(10px);
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.3);
+      z-index: 1000;
+    }
+
+    .nav-dropdown:hover .dropdown-content {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+    }
+
+    .dropdown-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 18px;
+      color: rgba(255, 255, 255, 0.9);
+      text-decoration: none;
+      border-radius: 10px;
+      transition: all 0.3s ease;
+      margin-bottom: 8px;
+    }
+
+    .dropdown-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .dropdown-item:hover {
+      background: var(--gradient-primary);
+      color: white;
+      transform: translateX(5px);
+    }
+
+    .dropdown-item i {
+      width: 24px;
+      text-align: center;
+    }
+
+    /* CTA Buttons */
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .btn-login {
+      background: transparent;
+      color: white;
+      border: 2px solid rgba(108, 99, 255, 0.5);
+      padding: 12px 28px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-login::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-primary);
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+
+    .btn-login:hover {
+      color: white;
+      border-color: transparent;
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(108, 99, 255, 0.4);
+    }
+
+    .btn-login:hover::before {
+      left: 0;
+    }
+
+    .btn-register {
+      background: var(--gradient-primary);
+      color: white;
+      padding: 14px 32px;
+      border-radius: 12px;
+      font-weight: 600;
+      font-size: 15px;
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      box-shadow: 0 10px 25px rgba(108, 99, 255, 0.4);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .btn-register::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: -100%;
+      width: 100%;
+      height: 100%;
+      background: var(--gradient-secondary);
+      transition: left 0.3s ease;
+      z-index: -1;
+    }
+
+    .btn-register:hover {
+      transform: translateY(-2px) scale(1.05);
+      box-shadow: 0 15px 35px rgba(108, 99, 255, 0.5);
+    }
+
+    .btn-register:hover::before {
+      left: 0;
+    }
+
+    /* Mobile Toggle */
+    .mobile-toggle {
+      display: none;
+      background: transparent;
+      border: none;
+      color: white;
+      font-size: 28px;
+      cursor: pointer;
+      padding: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .mobile-toggle:hover {
+      color: var(--accent-color);
+      transform: rotate(90deg);
+    }
+
+    /* ===== MAIN CONTENT SECTIONS ===== */
+    section {
+      padding: 120px 40px;
+    }
+
+    .section-container {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+
+    /* Hero Section */
+    .hero-section {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      background: var(--gradient-dark);
+      position: relative;
+      overflow: hidden;
+      padding-top: 100px;
+    }
+
+    .hero-bg {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      opacity: 0.3;
+      background: url('https://images.unsplash.com/photo-1552664730-d307ca884978?ixlib=rb-4.0.3&auto=format&fit=crop&w=2000&q=80');
+      background-size: cover;
+      background-position: center;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 800px;
+    }
+
+    .hero-title {
+      font-size: 5rem;
+      margin-bottom: 25px;
+      line-height: 1.1;
+      background: linear-gradient(135deg, #fff 0%, var(--accent-color) 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      animation: fadeInUp 1s ease;
+    }
+
+    .hero-subtitle {
+      font-size: 1.4rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 40px;
+      line-height: 1.6;
+      max-width: 700px;
+    }
+
+    .hero-stats {
+      display: flex;
+      gap: 50px;
+      margin: 60px 0;
+    }
+
+    .stat-item {
+      text-align: center;
+    }
+
+    .stat-number {
+      font-size: 3rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .stat-label {
+      font-size: 0.9rem;
+      color: rgba(255, 255, 255, 0.7);
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      margin-top: 5px;
+    }
+
+    /* Features Section */
+    .features-section {
+      background: rgba(10, 10, 20, 0.7);
+    }
+
+    .section-header {
+      text-align: center;
+      margin-bottom: 80px;
+    }
+
+    .section-title {
+      font-size: 3.5rem;
+      margin-bottom: 20px;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .section-subtitle {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.8);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+      gap: 40px;
+      margin-top: 60px;
+    }
+
+    .feature-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(108, 99, 255, 0.2);
+      border-radius: 24px;
+      padding: 40px;
+      transition: all 0.4s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-15px);
+      border-color: var(--primary-color);
+      box-shadow: 0 25px 50px rgba(108, 99, 255, 0.2);
+      background: rgba(108, 99, 255, 0.05);
+    }
+
+    .feature-icon {
+      width: 80px;
+      height: 80px;
+      background: var(--gradient-primary);
+      border-radius: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+
+    .feature-icon i {
+      font-size: 32px;
+      color: white;
+    }
+
+    .feature-card h3 {
+      font-size: 1.8rem;
+      margin-bottom: 15px;
+      color: white;
+    }
+
+    .feature-card p {
+      color: rgba(255, 255, 255, 0.7);
+      line-height: 1.6;
+      margin-bottom: 20px;
+    }
+
+    .feature-list {
+      list-style: none;
+      margin-top: 20px;
+    }
+
+    .feature-list li {
+      color: rgba(255, 255, 255, 0.8);
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feature-list li i {
+      color: var(--accent-color);
+    }
+
+    /* How It Works Section */
+    .how-it-works {
+      background: var(--gradient-dark);
+      position: relative;
+    }
+
+    .steps-container {
+      display: flex;
+      gap: 40px;
+      margin-top: 60px;
+    }
+
+    .step-card {
+      flex: 1;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 20px;
+      padding: 40px;
+      text-align: center;
+      position: relative;
+    }
+
+    .step-number {
+      position: absolute;
+      top: -25px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 50px;
+      height: 50px;
+      background: var(--gradient-primary);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 800;
+      font-size: 1.5rem;
+      color: white;
+    }
+
+    .step-icon {
+      font-size: 48px;
+      color: var(--primary-color);
+      margin: 20px 0;
+    }
+
+    /* Testimonials Section */
+    .testimonials-section {
+      background: rgba(10, 10, 20, 0.7);
+    }
+
+    .testimonials-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-top: 60px;
+    }
+
+    .testimonial-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(108, 99, 255, 0.1);
+      border-radius: 20px;
+      padding: 30px;
+    }
+
+    .testimonial-content {
+      color: rgba(255, 255, 255, 0.9);
+      font-style: italic;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+
+    .testimonial-author {
+      display: flex;
+      align-items: center;
+      gap: 15px;
+    }
+
+    .author-avatar {
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background: var(--gradient-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 600;
+    }
+
+    .author-info h4 {
+      color: white;
+      margin-bottom: 5px;
+    }
+
+    .author-info p {
+      color: rgba(255, 255, 255, 0.6);
+      font-size: 0.9rem;
+    }
+
+    /* Pricing Section */
+    .pricing-section {
+      text-align: center;
+    }
+
+    .pricing-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 30px;
+      margin-top: 60px;
+    }
+
+    .pricing-card {
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(108, 99, 255, 0.2);
+      border-radius: 24px;
+      padding: 40px;
+      transition: all 0.3s ease;
+    }
+
+    .pricing-card.featured {
+      border-color: var(--primary-color);
+      transform: scale(1.05);
+      background: rgba(108, 99, 255, 0.1);
+    }
+
+    .pricing-header {
+      margin-bottom: 30px;
+    }
+
+    .pricing-title {
+      font-size: 1.8rem;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .pricing-price {
+      font-size: 3rem;
+      font-weight: 800;
+      background: var(--gradient-primary);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .pricing-features {
+      list-style: none;
+      margin: 30px 0;
+    }
+
+    .pricing-features li {
+      padding: 10px 0;
+      color: rgba(255, 255, 255, 0.8);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .pricing-features li i {
+      color: var(--accent-color);
+      margin-right: 10px;
+    }
+
+    /* CTA Section */
+    .cta-section {
+      background: var(--gradient-primary);
+      text-align: center;
+      border-radius: 40px;
+      margin: 80px auto;
+      max-width: 1200px;
+      padding: 80px;
+    }
+
+    .cta-title {
+      font-size: 3rem;
+      color: white;
+      margin-bottom: 20px;
+    }
+
+    .cta-subtitle {
+      font-size: 1.2rem;
+      color: rgba(255, 255, 255, 0.9);
+      margin-bottom: 40px;
+      max-width: 600px;
+      margin-left: auto;
+      margin-right: auto;
+    }
+
+    /* Footer */
+    .footer {
+      background: rgba(5, 5, 15, 0.95);
+      padding: 80px 40px 40px;
+      margin-top: 100px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+      gap: 50px;
+      margin-bottom: 60px;
+    }
+
+    .footer-column h3 {
+      color: white;
+      margin-bottom: 25px;
+      font-size: 1.3rem;
+    }
+
+    .footer-links {
+      list-style: none;
+    }
+
+    .footer-links li {
+      margin-bottom: 12px;
+    }
+
+    .footer-links a {
+      color: rgba(255, 255, 255, 0.7);
+      text-decoration: none;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links a:hover {
+      color: var(--primary-color);
+      transform: translateX(5px);
+    }
+
+    .social-links {
+      display: flex;
+      gap: 15px;
+      margin-top: 20px;
+    }
+
+    .social-link {
+      width: 45px;
+      height: 45px;
+      background: rgba(255, 255, 255, 0.1);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      text-decoration: none;
+      transition: all 0.3s ease;
+    }
+
+    .social-link:hover {
+      background: var(--gradient-primary);
+      transform: translateY(-5px);
+    }
+
+    .copyright {
+      text-align: center;
+      padding-top: 40px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      color: rgba(255, 255, 255, 0.5);
+      font-size: 0.9rem;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 1200px) {
+      .header-container {
+        padding: 0 30px;
+      }
+      
+      .nav-container {
+        gap: 20px;
+      }
+      
+      .hero-title {
+        font-size: 4rem;
+      }
+      
+      section {
+        padding: 100px 30px;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .mobile-toggle {
+        display: block;
+      }
+      
+      .nav-container {
+        position: fixed;
+        top: 70px;
+        left: 0;
+        width: 100%;
+        background: rgba(15, 15, 35, 0.98);
+        backdrop-filter: blur(30px);
+        padding: 30px;
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 20px;
+        transform: translateY(-100%);
+        opacity: 0;
+        visibility: hidden;
+        transition: all 0.5s cubic-bezier(0.4, 0, 0.2, 1);
+        border-bottom: 1px solid rgba(108, 99, 255, 0.2);
+      }
+      
+      .nav-container.active {
+        transform: translateY(0);
+        opacity: 1;
+        visibility: visible;
+      }
+      
+      .nav-menu {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 15px;
+        width: 100%;
+      }
+      
+      .nav-link {
+        width: 100%;
+        justify-content: flex-start;
+      }
+      
+      .dropdown-content {
+        position: static;
+        opacity: 1;
+        visibility: visible;
+        transform: none;
+        margin: 15px 0 0 20px;
+        background: rgba(255, 255, 255, 0.05);
+      }
+      
+      .header-actions {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .hero-title {
+        font-size: 3.5rem;
+      }
+      
+      .steps-container {
+        flex-direction: column;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .hero-title {
+        font-size: 2.8rem;
+      }
+      
+      .section-title {
+        font-size: 2.5rem;
+      }
+      
+      .features-grid {
+        grid-template-columns: 1fr;
+      }
+      
+      .hero-stats {
+        flex-direction: column;
+        gap: 30px;
+      }
+      
+      .cta-section {
+        padding: 60px 30px;
+      }
+      
+      .cta-title {
+        font-size: 2.5rem;
+      }
+    }
+
+    @media (max-width: 576px) {
+      .header-container {
+        padding: 0 20px;
+      }
+      
+      .logo-main {
+        font-size: 24px;
+      }
+      
+      .logo-icon {
+        width: 40px;
+        height: 40px;
+      }
+      
+      section {
+        padding: 80px 20px;
+      }
+      
+      .hero-title {
+        font-size: 2.2rem;
+      }
+      
+      .section-title {
+        font-size: 2rem;
+      }
+    }
+
+    /* Animations */
+    @keyframes fadeInUp {
+      from {
+        opacity: 0;
+        transform: translateY(40px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Ultra Modern Header -->
+  <header class="modern-header" id="modernHeader">
+    <div class="header-container">
+      <!-- Logo -->
+      <div class="logo-container">
+        <div class="logo-icon">
+          <i class="fas fa-brain"></i>
+        </div>
+        <div class="logo-text">
+          <div class="logo-main">JobFit AI</div>
+          <div class="logo-sub">AI SIMULATOR</div>
+        </div>
+      </div>
+
+      <!-- Navigation -->
+      <div class="nav-container" id="navContainer">
+        <ul class="nav-menu">
+          <li class="nav-item">
+            <a href="#home" class="nav-link active">
+              <i class="fas fa-home"></i>
+              <span>HOME</span>
+            </a>
+          </li>
+          
+          <li class="nav-item">
+            <a href="#features" class="nav-link">
+              <i class="fas fa-star"></i>
+              <span>FEATURES</span>
+            </a>
+          </li>
+          
+          <li class="nav-item nav-dropdown">
+            <a href="#" class="nav-link">
+              <i class="fas fa-user-plus"></i>
+              <span>REGISTER</span>
+              <i class="fas fa-chevron-down" style="margin-left: auto;"></i>
+            </a>
+            <div class="dropdown-content">
+              <a href="/register_student" class="dropdown-item">
+                <i class="fas fa-user-graduate"></i>
+                <div>
+                  <div style="font-weight: 600;">CANDIDATE</div>
+                  <div style="font-size: 12px; opacity: 0.8;">Start your interview journey</div>
+                </div>
+              </a>
+              <a href="/register_company" class="dropdown-item">
+                <i class="fas fa-building"></i>
+                <div>
+                  <div style="font-weight: 600;">COMPANY</div>
+                  <div style="font-size: 12px; opacity: 0.8;">Hire smarter with AI</div>
+                </div>
+              </a>
+            </div>
+          </li>
+          
+          <li class="nav-item">
+            <a href="#testimonials" class="nav-link">
+              <i class="fas fa-comment"></i>
+              <span>TESTIMONIALS</span>
+            </a>
+          </li>
+          
+          {% comment %} <li class="nav-item">
+            <a href="#pricing" class="nav-link">
+              <i class="fas fa-tag"></i>
+              <span>PRICING</span>
+            </a>
+          </li> {% endcomment %}
+          
+          <li class="nav-item">
+            <a href="#contact" class="nav-link">
+              <i class="fas fa-envelope"></i>
+              <span>CONTACT</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- CTA Buttons -->
+        <div class="header-actions">
+          <a href="/log" class="btn-login">
+            <i class="fas fa-sign-in-alt"></i>
+            LOGIN
+          </a>
+          {% comment %} <a href="/register_student" class="btn-register">
+            <i class="fas fa-rocket"></i>
+            GET STARTED
+          </a> {% endcomment %}
+        </div>
+      </div>
+
+      <!-- Mobile Toggle -->
+      <button class="mobile-toggle" id="mobileToggle">
+        <i class="fas fa-bars"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section id="home" class="hero-section">
+    <div class="hero-bg"></div>
+    <div class="section-container">
+      <div class="hero-content">
+        <h1 class="hero-title">Master Interviews with AI-Powered Simulations</h1>
+        <p class="hero-subtitle">
+          Transform your interview performance with our cutting-edge AI simulator. 
+          Practice real interviews, get instant feedback, and boost your confidence 
+          with personalized coaching from our intelligent platform.
+        </p>
+        
+        <div class="hero-stats">
+          <div class="stat-item">
+            <div class="stat-number">10K+</div>
+            <div class="stat-label">Users Trained</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">95%</div>
+            <div class="stat-label">Success Rate</div>
+          </div>
+          <div class="stat-item">
+            <div class="stat-number">500+</div>
+            <div class="stat-label">Companies</div>
+          </div>
+        </div>
+
+        <div style="display: flex; gap: 20px; flex-wrap: wrap;">
+          <a href="/register_student" class="btn-register" style="text-decoration: none;">
+            <i class="fas fa-user-graduate"></i>
+            Start as Candidate
+          </a>
+          <a href="/register_company" class="btn-login" style="text-decoration: none;">
+            <i class="fas fa-building"></i>
+            Register Company
+          </a>
+          <a href="#features" class="btn-login" style="text-decoration: none;">
+            <i class="fas fa-play-circle"></i>
+            Watch Demo
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features Section -->
+  <section id="features" class="features-section">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">Powerful Features</h2>
+        <p class="section-subtitle">Everything you need to ace your interviews</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-robot"></i>
+          </div>
+          <h3>AI-Powered Analysis</h3>
+          <p>Our advanced AI analyzes your responses in real-time, providing detailed feedback on content, delivery, and confidence levels.</p>
+          <ul class="feature-list">
+            <li><i class="fas fa-check"></i> Real-time speech analysis</li>
+            <li><i class="fas fa-check"></i> Emotion recognition</li>
+            <li><i class="fas fa-check"></i> Content evaluation</li>
+            <li><i class="fas fa-check"></i> Improvement suggestions</li>
+          </ul>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-chart-line"></i>
+          </div>
+          <h3>Performance Analytics</h3>
+          <p>Track your progress with comprehensive analytics and visual reports that highlight your strengths and areas for improvement.</p>
+          <ul class="feature-list">
+            <li><i class="fas fa-check"></i> Progress tracking</li>
+            <li><i class="fas fa-check"></i> Comparative analysis</li>
+            <li><i class="fas fa-check"></i> Skill gap identification</li>
+            <li><i class="fas fa-check"></i> Customized recommendations</li>
+          </ul>
+        </div>
+
+        <div class="feature-card">
+          <div class="feature-icon">
+            <i class="fas fa-industry"></i>
+          </div>
+          <h3>Industry-Specific Scenarios</h3>
+          <p>Practice with realistic interview scenarios tailored to specific industries, job roles, and experience levels.</p>
+          <ul class="feature-list">
+            <li><i class="fas fa-check"></i> Tech & IT interviews</li>
+            <li><i class="fas fa-check"></i> Finance & Banking</li>
+            <li><i class="fas fa-check"></i> Healthcare roles</li>
+            <li><i class="fas fa-check"></i> Management positions</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- How It Works Section -->
+  <section class="how-it-works">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">How It Works</h2>
+        <p class="section-subtitle">Get interview-ready in 4 simple steps</p>
+      </div>
+
+      <div class="steps-container">
+        <div class="step-card">
+          <div class="step-number">1</div>
+          <div class="step-icon">
+            <i class="fas fa-user-plus"></i>
+          </div>
+          <h3>Create Account</h3>
+          <p>Sign up as a candidate or company. Complete your profile to get personalized interview scenarios.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">2</div>
+          <div class="step-icon">
+            <i class="fas fa-video"></i>
+          </div>
+          <h3>Practice Interviews</h3>
+          <p>Choose from hundreds of interview scenarios and practice with our AI interviewer.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">3</div>
+          <div class="step-icon">
+            <i class="fas fa-chart-bar"></i>
+          </div>
+          <h3>Get Feedback</h3>
+          <p>Receive detailed analysis and feedback on your performance instantly after each session.</p>
+        </div>
+
+        <div class="step-card">
+          <div class="step-number">4</div>
+          <div class="step-icon">
+            <i class="fas fa-trophy"></i>
+          </div>
+          <h3>Ace Your Interview</h3>
+          <p>Apply your improved skills and confidence to land your dream job or find the perfect candidate.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials Section -->
+  <section id="testimonials" class="testimonials-section">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">Success Stories</h2>
+        <p class="section-subtitle">Hear from our satisfied users and companies</p>
+      </div>
+
+      <div class="testimonials-grid">
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            "JobFit AI completely transformed my job search. After practicing for two weeks, I landed a 40% higher salary offer at my dream company!"
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">SP</div>
+            <div class="author-info">
+              <h4>Sarah Park</h4>
+              <p>Software Engineer @ Google</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            "As a hiring manager, JobFit AI has saved us countless hours. The AI's assessment aligns perfectly with our own evaluations."
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">MR</div>
+            <div class="author-info">
+              <h4>Michael Roberts</h4>
+              <p>HR Director @ Microsoft</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="testimonial-card">
+          <div class="testimonial-content">
+            "The industry-specific scenarios were incredibly realistic. I felt prepared for every question in my actual interview."
+          </div>
+          <div class="testimonial-author">
+            <div class="author-avatar">JT</div>
+            <div class="author-info">
+              <h4>Jessica Tang</h4>
+              <p>Product Manager @ Amazon</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Pricing Section -->
+  {% comment %} <section id="pricing" class="pricing-section">
+    <div class="section-container">
+      <div class="section-header">
+        <h2 class="section-title">Flexible Pricing</h2>
+        <p class="section-subtitle">Choose the perfect plan for your needs</p>
+      </div>
+
+      <div class="pricing-grid">
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <h3 class="pricing-title">Basic</h3>
+            <div class="pricing-price">$29<span style="font-size: 1rem; color: rgba(255,255,255,0.6)">/month</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fas fa-check"></i> 20 AI interviews/month</li>
+            <li><i class="fas fa-check"></i> Basic feedback</li>
+            <li><i class="fas fa-check"></i> 5 industry categories</li>
+            <li><i class="fas fa-check"></i> Email support</li>
+          </ul>
+          <a href="/register_student" class="btn-login" style="width: 100%; text-align: center; justify-content: center; text-decoration: none;">
+            Get Started
+          </a>
+        </div>
+
+        <div class="pricing-card featured">
+          <div class="pricing-header">
+            <h3 class="pricing-title">Pro</h3>
+            <div class="pricing-price">$79<span style="font-size: 1rem; color: rgba(255,255,255,0.6)">/month</span></div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fas fa-check"></i> Unlimited AI interviews</li>
+            <li><i class="fas fa-check"></i> Advanced analytics</li>
+            <li><i class="fas fa-check"></i> All industry categories</li>
+            <li><i class="fas fa-check"></i> Priority support</li>
+            <li><i class="fas fa-check"></i> Mock interviews with experts</li>
+          </ul>
+          <a href="/register_student" class="btn-register" style="width: 100%; text-align: center; justify-content: center; text-decoration: none;">
+            Get Started
+          </a>
+        </div>
+
+        <div class="pricing-card">
+          <div class="pricing-header">
+            <h3 class="pricing-title">Enterprise</h3>
+            <div class="pricing-price">Custom</div>
+          </div>
+          <ul class="pricing-features">
+            <li><i class="fas fa-check"></i> Custom AI training</li>
+            <li><i class="fas fa-check"></i> Company branding</li>
+            <li><i class="fas fa-check"></i> API access</li>
+            <li><i class="fas fa-check"></i> Dedicated support</li>
+            <li><i class="fas fa-check"></i> Custom integrations</li>
+          </ul>
+          <a href="/register_company" class="btn-login" style="width: 100%; text-align: center; justify-content: center; text-decoration: none;">
+            Contact Sales
+          </a>
+        </div>
+      </div>
+    </div>
+  </section> {% endcomment %}
+
+  <!-- CTA Section -->
+  <section>
+    <div class="section-container">
+      <div class="cta-section">
+        <h2 class="cta-title">Ready to Transform Your Career?</h2>
+        <p class="cta-subtitle">Join thousands of successful professionals and companies who are already using JobFit AI</p>
+        <div style="display: flex; gap: 20px; justify-content: center; flex-wrap: wrap; margin-top: 40px;">
+          <a href="/register_student" class="btn-register" style="text-decoration: none;">
+            <i class="fas fa-rocket"></i>
+            Start Free Trial
+          </a>
+          <a href="#contact" class="btn-login" style="text-decoration: none;">
+            <i class="fas fa-calendar"></i>
+            Book a Demo
+          </a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer" id="contact">
+    <div class="section-container">
+      <div class="footer-grid">
+        <div class="footer-column">
+          <div class="logo-container">
+            <div class="logo-icon" style="width: 40px; height: 40px;">
+              <i class="fas fa-brain"></i>
+            </div>
+            <div class="logo-text">
+              <div class="logo-main" style="font-size: 24px;">JobFit AI</div>
+              <div class="logo-sub" style="font-size: 10px;">AI SIMULATOR</div>
+            </div>
+          </div>
+          <p style="color: rgba(255,255,255,0.7); margin-top: 20px; line-height: 1.6;">
+            Transforming interview preparation with cutting-edge AI technology. Empowering candidates and companies to connect better.
+          </p>
+          <div class="social-links">
+            <a href="#" class="social-link"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-linkedin"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="social-link"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-column">
+          <h3>Quick Links</h3>
+          <ul class="footer-links">
+            <li><a href="#home"><i class="fas fa-chevron-right"></i> Home</a></li>
+            <li><a href="#features"><i class="fas fa-chevron-right"></i> Features</a></li>
+            <li><a href="#testimonials"><i class="fas fa-chevron-right"></i> Testimonials</a></li>
+            <li><a href="#pricing"><i class="fas fa-chevron-right"></i> Pricing</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Blog</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h3>Platform</h3>
+          <ul class="footer-links">
+            <li><a href="/log"><i class="fas fa-chevron-right"></i> Login</a></li>
+            <li><a href="/register_student"><i class="fas fa-chevron-right"></i> Candidate Registration</a></li>
+            <li><a href="/register_company"><i class="fas fa-chevron-right"></i> Company Registration</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> Help Center</a></li>
+            <li><a href="#"><i class="fas fa-chevron-right"></i> API Documentation</a></li>
+          </ul>
+        </div>
+
+        <div class="footer-column">
+          <h3>Contact Us</h3>
+          <ul class="footer-links">
+            <li><a href="mailto:support@JobFit AI.com"><i class="fas fa-envelope"></i> support@JobFit AI.com</a></li>
+            <li><a href="tel:+15551234567"><i class="fas fa-phone"></i> +1 (555) 123-4567</a></li>
+            <li><a href="#"><i class="fas fa-map-marker-alt"></i> San Francisco, CA</a></li>
+            <li><a href="#"><i class="fas fa-clock"></i> Mon-Fri: 9AM-6PM PST</a></li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="copyright">
+        <p>© 2024 JobFit AI. All rights reserved. | Designed with <i class="fas fa-heart" style="color: #FF6584;"></i> for the future of interviews</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Header Scroll Effect
+    window.addEventListener('scroll', function() {
+      const header = document.getElementById('modernHeader');
+      if (window.scrollY > 50) {
+        header.classList.add('scrolled');
+      } else {
+        header.classList.remove('scrolled');
+      }
+    });
+
+    // Mobile Menu Toggle
+    const mobileToggle = document.getElementById('mobileToggle');
+    const navContainer = document.getElementById('navContainer');
+
+    mobileToggle.addEventListener('click', function() {
+      navContainer.classList.toggle('active');
+      const icon = mobileToggle.querySelector('i');
+      if (navContainer.classList.contains('active')) {
+        icon.classList.remove('fa-bars');
+        icon.classList.add('fa-times');
+      } else {
+        icon.classList.remove('fa-times');
+        icon.classList.add('fa-bars');
+      }
+    });
+
+    // Close mobile menu when clicking a link
+    document.querySelectorAll('.nav-link').forEach(link => {
+      link.addEventListener('click', function() {
+        if (window.innerWidth <= 992) {
+          navContainer.classList.remove('active');
+          const icon = mobileToggle.querySelector('i');
+          icon.classList.remove('fa-times');
+          icon.classList.add('fa-bars');
+        }
+      });
+    });
+
+    // Smooth scrolling for anchor links
+    document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+      anchor.addEventListener('click', function(e) {
+        e.preventDefault();
+        const targetId = this.getAttribute('href');
+        if (targetId === '#') return;
+        
+        const targetElement = document.querySelector(targetId);
+        if (targetElement) {
+          window.scrollTo({
+            top: targetElement.offsetTop - 80,
+            behavior: 'smooth'
+          });
+        }
+      });
+    });
+
+    // Animate elements on scroll
+    const observerOptions = {
+      threshold: 0.1,
+      rootMargin: '0px 0px -50px 0px'
+    };
+
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.style.opacity = '1';
+          entry.target.style.transform = 'translateY(0)';
+        }
+      });
+    }, observerOptions);
+
+    // Observe feature cards
+    document.querySelectorAll('.feature-card').forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      card.style.transition = 'all 0.6s ease';
+      observer.observe(card);
+    });
+
+    // Observe step cards
+    document.querySelectorAll('.step-card').forEach(card => {
+      card.style.opacity = '0';
+      card.style.transform = 'translateY(20px)';
+      card.style.transition = 'all 0.6s ease 0.2s';
+      observer.observe(card);
+    });
+
+    // Add active class to current section in nav
+    const sections = document.querySelectorAll('section[id]');
+    window.addEventListener('scroll', () => {
+      let current = '';
+      sections.forEach(section => {
+        const sectionTop = section.offsetTop;
+        const sectionHeight = section.clientHeight;
+        if (scrollY >= (sectionTop - 200)) {
+          current = section.getAttribute('id');
+        }
+      });
+
+      document.querySelectorAll('.nav-link').forEach(link => {
+        link.classList.remove('active');
+        if (link.getAttribute('href') === `#${current}`) {
+          link.classList.add('active');
+        }
+      });
+    });
+  </script>
+
+</body>
+
+</html>

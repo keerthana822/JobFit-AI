@@ -1,0 +1,662 @@
+{% extends "candidate/index.html" %}
+
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Submit Complaint | InterviewPro</title>
+
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com" rel="preconnect">
+    <link href="https://fonts.gstatic.com" rel="preconnect" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+
+    <style>
+        :root {
+            --primary-color: #6C63FF;
+            --secondary-color: #FF6584;
+            --accent-color: #36D1DC;
+            --dark-color: #0F0F23;
+            --light-color: #F9F9FF;
+            --success-color: #4ADE80;
+            --warning-color: #F59E0B;
+            --danger-color: #EF4444;
+            --info-color: #3B82F6;
+            --glass-bg: rgba(255, 255, 255, 0.1);
+            --glass-border: rgba(255, 255, 255, 0.2);
+            --gradient-primary: linear-gradient(135deg, #6C63FF 0%, #36D1DC 100%);
+            --gradient-secondary: linear-gradient(135deg, #FF6584 0%, #FFD166 100%);
+            --gradient-dark: linear-gradient(135deg, #0F0F23 0%, #1A1A2E 100%);
+            --gradient-light: linear-gradient(135deg, #1A1A2E 0%, #16213E 100%);
+            --gradient-success: linear-gradient(135deg, #4ADE80 0%, #22C55E 100%);
+            --gradient-warning: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+            --gradient-danger: linear-gradient(135deg, #EF4444 0%, #DC2626 100%);
+            --shadow-sm: 0 4px 6px -1px rgba(0, 0, 0, 0.3);
+            --shadow-md: 0 10px 15px -3px rgba(0, 0, 0, 0.4);
+            --shadow-lg: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+            --shadow-xl: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: var(--dark-color);
+            color: var(--light-color);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            color: #FFFFFF;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+
+        /* Page Header */
+        .page-header {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 40px;
+            margin-bottom: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            text-align: center;
+        }
+
+        .page-title h1 {
+            font-size: 2.5rem;
+            background: linear-gradient(135deg, #FFFFFF 0%, #B0B0FF 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 15px;
+        }
+
+        .page-title p {
+            color: #B0B0FF;
+            font-size: 1.1rem;
+            opacity: 0.9;
+            max-width: 600px;
+            margin: 0 auto;
+            line-height: 1.6;
+        }
+
+        /* Form Container */
+        .form-container {
+            background: var(--gradient-light);
+            border-radius: 20px;
+            padding: 40px;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: var(--shadow-lg);
+            backdrop-filter: blur(10px);
+        }
+
+        /* Form Groups */
+        .form-group {
+            margin-bottom: 30px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 12px;
+            color: #FFFFFF;
+            font-weight: 600;
+            font-size: 1rem;
+        }
+
+        .form-label i {
+            color: var(--primary-color);
+            margin-right: 10px;
+            font-size: 1.1rem;
+        }
+
+        /* Textarea Styling */
+        .form-textarea {
+            width: 100%;
+            min-height: 200px;
+            padding: 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            color: #FFFFFF;
+            font-family: 'Inter', sans-serif;
+            font-size: 1rem;
+            line-height: 1.6;
+            resize: vertical;
+            transition: all 0.3s ease;
+            backdrop-filter: blur(10px);
+        }
+
+        .form-textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            background: rgba(255, 255, 255, 0.08);
+            box-shadow: 0 0 0 3px rgba(108, 99, 255, 0.2);
+        }
+
+        .form-textarea::placeholder {
+            color: #8888CC;
+        }
+
+        /* Character Counter */
+        .char-counter {
+            text-align: right;
+            font-size: 0.85rem;
+            color: #B0B0FF;
+            margin-top: 8px;
+            opacity: 0.8;
+        }
+
+        .char-counter.warning {
+            color: var(--warning-color);
+        }
+
+        .char-counter.error {
+            color: var(--danger-color);
+        }
+
+        /* Tips Section */
+        .tips-section {
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .tips-header {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-bottom: 15px;
+        }
+
+        .tips-header i {
+            color: var(--primary-color);
+            font-size: 1.5rem;
+        }
+
+        .tips-header h3 {
+            color: #FFFFFF;
+            font-size: 1.2rem;
+            margin: 0;
+        }
+
+        .tips-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .tips-list li {
+            color: #B0B0FF;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            line-height: 1.5;
+        }
+
+        .tips-list li:before {
+            content: "•";
+            color: var(--primary-color);
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        /* Submit Button */
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            background: var(--gradient-primary);
+            color: white;
+            border: none;
+            padding: 18px 45px;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: var(--shadow-md);
+            font-family: 'Inter', sans-serif;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .submit-btn i {
+            font-size: 1.2rem;
+        }
+
+        /* File Upload (if needed in future) */
+        .file-upload {
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 20px;
+        }
+
+        .file-upload-input {
+            position: absolute;
+            top: 0;
+            right: 0;
+            margin: 0;
+            padding: 0;
+            font-size: 20px;
+            cursor: pointer;
+            opacity: 0;
+            filter: alpha(opacity=0);
+        }
+
+        .file-upload-label {
+            display: block;
+            padding: 15px 20px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px dashed rgba(255, 255, 255, 0.2);
+            border-radius: 12px;
+            color: #B0B0FF;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+
+        .file-upload-label:hover {
+            background: rgba(255, 255, 255, 0.08);
+            border-color: var(--primary-color);
+        }
+
+        .file-upload-label i {
+            margin-right: 10px;
+            font-size: 1.2rem;
+        }
+
+        /* Success Message */
+        .success-message {
+            background: rgba(74, 222, 128, 0.1);
+            border: 1px solid rgba(74, 222, 128, 0.3);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 30px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .success-message i {
+            color: var(--success-color);
+            font-size: 3rem;
+            margin-bottom: 15px;
+        }
+
+        .success-message h3 {
+            color: #FFFFFF;
+            margin-bottom: 10px;
+        }
+
+        .success-message p {
+            color: #B0B0FF;
+            margin-bottom: 20px;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 15px;
+            }
+
+            .page-header {
+                padding: 30px 20px;
+            }
+
+            .page-title h1 {
+                font-size: 2rem;
+            }
+
+            .form-container {
+                padding: 30px 25px;
+            }
+
+            .form-textarea {
+                min-height: 180px;
+                padding: 15px;
+            }
+
+            .submit-btn {
+                width: 100%;
+                justify-content: center;
+                padding: 16px 20px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-header {
+                padding: 25px 15px;
+            }
+
+            .page-title h1 {
+                font-size: 1.6rem;
+            }
+
+            .page-title p {
+                font-size: 1rem;
+            }
+
+            .form-container {
+                padding: 25px 20px;
+            }
+
+            .tips-section {
+                padding: 20px;
+            }
+
+            .form-textarea {
+                min-height: 150px;
+            }
+        }
+
+        /* Animation for form elements */
+        .form-group {
+            animation: slideUp 0.5s ease;
+            animation-fill-mode: both;
+        }
+
+        .form-group:nth-child(1) { animation-delay: 0.1s; }
+        .form-group:nth-child(2) { animation-delay: 0.2s; }
+        .form-group:nth-child(3) { animation-delay: 0.3s; }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Error State */
+        .error-state {
+            border-color: var(--danger-color) !important;
+            background: rgba(239, 68, 68, 0.05) !important;
+        }
+
+        .error-message {
+            color: var(--danger-color);
+            font-size: 0.9rem;
+            margin-top: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .error-message i {
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Page Header -->
+        <div class="page-header">
+            <div class="page-title">
+                <h1>Submit a Complaint</h1>
+                <p>Let us know about any issues or concerns you're facing. We're here to help!</p>
+            </div>
+        </div>
+
+        <!-- Form Container -->
+        <div class="form-container">
+            <!-- Success Message (if any) -->
+            {% if success %}
+            <div class="success-message">
+                <i class="fas fa-check-circle"></i>
+                <h3>Complaint Submitted Successfully!</h3>
+                <p>Your complaint has been received. Our team will review it and get back to you within 24-48 hours.</p>
+                <a href="/view_complaint" class="submit-btn" style="text-decoration: none;">
+                    <i class="fas fa-eye"></i>
+                    View My Complaints
+                </a>
+            </div>
+            {% endif %}
+
+            <!-- Tips Section -->
+            <div class="tips-section">
+                <div class="tips-header">
+                    <i class="fas fa-lightbulb"></i>
+                    <h3>Tips for Effective Complaints</h3>
+                </div>
+                <ul class="tips-list">
+                    <li>Be specific about the issue you're facing</li>
+                    <li>Include relevant dates, times, or reference numbers</li>
+                    <li>Describe what outcome you're hoping for</li>
+                    <li>Keep your complaint respectful and professional</li>
+                    <li>Provide any supporting evidence if available</li>
+                </ul>
+            </div>
+
+            <!-- Complaint Form -->
+            <form action="/send_complaint_post" method="post" enctype="multipart/form-data" name="form1" id="complaintForm">
+                {% csrf_token %}
+
+                <div class="form-group">
+                    <label class="form-label" for="complaintTextarea">
+                        <i class="fas fa-comment-dots"></i>
+                        Describe Your Complaint
+                    </label>
+                    <textarea
+                        name="textarea"
+                        id="complaintTextarea"
+                        class="form-textarea"
+                        placeholder="Please provide detailed information about your complaint..."
+                        required
+                        maxlength="1000"
+                        oninput="updateCharCounter(this)"
+                    ></textarea>
+                    <div class="char-counter" id="charCounter">
+                        <span id="charCount">0</span> / 1000 characters
+                    </div>
+                </div>
+
+                <!-- File Upload (Optional - for future use)
+                <div class="form-group">
+                    <label class="form-label">
+                        <i class="fas fa-paperclip"></i>
+                        Attach Files (Optional)
+                    </label>
+                    <div class="file-upload">
+                        <input type="file" name="attachment" id="fileInput" class="file-upload-input" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx">
+                        <label for="fileInput" class="file-upload-label">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Click to upload files (PDF, Images, Documents)
+                        </label>
+                    </div>
+                    <div class="char-counter" id="fileInfo">
+                        Maximum file size: 5MB
+                    </div>
+                </div>
+                -->
+
+                <div class="submit-section">
+                    <button type="submit" name="button" id="submitButton" class="submit-btn">
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Complaint
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // Character counter functionality
+        function updateCharCounter(textarea) {
+            const charCount = textarea.value.length;
+            const charCounter = document.getElementById('charCounter');
+            const charCountSpan = document.getElementById('charCount');
+
+            charCountSpan.textContent = charCount;
+
+            // Update counter color based on length
+            if (charCount > 900) {
+                charCounter.classList.add('error');
+                charCounter.classList.remove('warning');
+            } else if (charCount > 750) {
+                charCounter.classList.add('warning');
+                charCounter.classList.remove('error');
+            } else {
+                charCounter.classList.remove('warning', 'error');
+            }
+        }
+
+        // Form validation and submission
+        document.addEventListener('DOMContentLoaded', function() {
+            const form = document.getElementById('complaintForm');
+            const submitButton = document.getElementById('submitButton');
+            const textarea = document.getElementById('complaintTextarea');
+
+            // Initialize character counter
+            if (textarea) {
+                updateCharCounter(textarea);
+            }
+
+            // Form submission handler
+            form.addEventListener('submit', function(e) {
+                const complaintText = textarea.value.trim();
+
+                // Basic validation
+                if (!complaintText) {
+                    e.preventDefault();
+                    showError('Please describe your complaint before submitting.');
+                    return;
+                }
+
+                if (complaintText.length < 10) {
+                    e.preventDefault();
+                    showError('Please provide more details about your complaint (minimum 10 characters).');
+                    return;
+                }
+
+                if (complaintText.length > 1000) {
+                    e.preventDefault();
+                    showError('Complaint description is too long (maximum 1000 characters).');
+                    return;
+                }
+
+                // Show loading state
+                submitButton.disabled = true;
+                submitButton.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+
+                // In a real application, you might want to add a delay to show the loading state
+                // setTimeout(() => form.submit(), 1000);
+            });
+
+            // Error display function
+            function showError(message) {
+                // Remove any existing error messages
+                const existingError = document.querySelector('.error-message');
+                if (existingError) {
+                    existingError.remove();
+                }
+
+                // Create error message element
+                const errorDiv = document.createElement('div');
+                errorDiv.className = 'error-message';
+                errorDiv.innerHTML = `<i class="fas fa-exclamation-circle"></i> ${message}`;
+
+                // Add error styling to textarea
+                textarea.classList.add('error-state');
+
+                // Insert error message
+                textarea.parentNode.insertBefore(errorDiv, textarea.nextSibling);
+
+                // Focus on textarea
+                textarea.focus();
+
+                // Remove error state after user starts typing
+                textarea.addEventListener('input', function() {
+                    textarea.classList.remove('error-state');
+                    if (errorDiv.parentNode) {
+                        errorDiv.remove();
+                    }
+                }, { once: true });
+            }
+
+            // Add animation to textarea on focus
+            textarea.addEventListener('focus', function() {
+                this.style.transform = 'scale(1.01)';
+                this.style.transition = 'transform 0.2s ease';
+            });
+
+            textarea.addEventListener('blur', function() {
+                this.style.transform = 'scale(1)';
+            });
+
+            // Add hover effect to submit button
+            submitButton.addEventListener('mouseenter', function() {
+                if (!this.disabled) {
+                    this.style.transform = 'translateY(-3px)';
+                }
+            });
+
+            submitButton.addEventListener('mouseleave', function() {
+                if (!this.disabled) {
+                    this.style.transform = 'translateY(0)';
+                }
+            });
+        });
+
+        // Handle page load animations
+        window.addEventListener('load', function() {
+            document.body.style.opacity = '0';
+            document.body.style.transition = 'opacity 0.5s ease';
+
+            setTimeout(() => {
+                document.body.style.opacity = '1';
+            }, 100);
+        });
+    </script>
+</body>
+</html>
+{% endblock %}

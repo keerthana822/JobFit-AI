@@ -1,0 +1,61 @@
+
+{% extends "candidate/index.html" %}
+
+{% block body %}
+
+<!DOCTYPE html PUBLIC "-//W3C//DTD XHTML 1.0 Transitional//EN" "http://www.w3.org/TR/xhtml1/DTD/xhtml1-transitional.dtd">
+<html xmlns="http://www.w3.org/1999/xhtml">
+<head>
+<meta http-equiv="Content-Type" content="text/html; charset=utf-8" />
+<title>Untitled Document</title>
+       <style>
+table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+th, td {
+  text-align: left;
+  padding: 8px;
+}
+
+tr:nth-child(even){background-color: #f2f2f2}
+
+th {
+  background-color: #04AA6D;
+  color: white;
+}
+</style>
+</head>
+
+<body>
+<form id="form1" name="form1" method="post" action="">
+  <table class="table table-bordered" border="1">
+    <tr >
+      <th scope="col">Sl.No</th>
+      <th scope="col">Type Of job</th>
+      <th scope="col">Qualification</th>
+      <th scope="col">Salary</th>
+      <th scope="col">Fulltime or parttime</th>
+      <th scope="col">Skill</th>
+      <th scope="col">Experience</th>
+      <th scope="col">Apply Job</th>
+    </tr>
+      {% for i in data %}
+    <tr>
+      <td>{{ forloop.counter }}</td>
+      <td>{{ i.job_type }}</td>
+      <td>{{ i.qualification }}</td>
+      <td>{{ i.salary }}</td>
+      <td>{{ i.fulltime_parttime }}</td>
+      <td>{{ i.skill}}</td>
+      <td>{{ i.experience }}</td>
+      <td><a href="/upload_resume/{{ i.id }}#aaa" class="btn btn-danger" >Upload Resume</a></td>
+    </tr>
+      {% endfor %}
+  </table>
+</form>
+</body>
+</html>
+
+{% endblock %}

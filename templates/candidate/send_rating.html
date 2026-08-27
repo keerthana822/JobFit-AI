@@ -1,0 +1,323 @@
+{% extends "candidate/index.html" %}
+
+{% block body %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Submit Rating</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+          
+           
+        }
+
+        .rating-container {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+            width: 100%;
+            max-width: 500px;
+            overflow: hidden;
+        }
+
+        .rating-header {
+            background: linear-gradient(to right, #ff7e5f, #feb47b);
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+
+        .rating-header h2 {
+            font-size: 24px;
+            font-weight: 600;
+            margin-bottom: 5px;
+        }
+
+        .rating-header p {
+            opacity: 0.9;
+            font-size: 14px;
+        }
+
+        .rating-body {
+            padding: 30px;
+        }
+
+        .stars-rating {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .stars-title {
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 15px;
+            font-weight: 500;
+        }
+
+        .stars {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .star-input {
+            display: none;
+        }
+
+        .star-label {
+            font-size: 36px;
+            color: #ddd;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .star-label:hover {
+            color: #ffc107;
+            transform: scale(1.1);
+        }
+
+        .star-input:checked ~ .star-label {
+            color: #ddd;
+        }
+
+        .star-input:checked + .star-label,
+        .star-label:hover ~ .star-label {
+            color: #ffc107;
+        }
+
+        .rating-text {
+            font-size: 14px;
+            color: #666;
+            margin-top: 8px;
+            min-height: 20px;
+        }
+
+        .review-box {
+            margin-bottom: 25px;
+        }
+
+        .review-label {
+            display: block;
+            font-size: 18px;
+            color: #333;
+            margin-bottom: 12px;
+            font-weight: 500;
+        }
+
+        .review-textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            resize: vertical;
+            min-height: 120px;
+            transition: all 0.3s ease;
+            line-height: 1.5;
+        }
+
+        .review-textarea:focus {
+            outline: none;
+            border-color: #ff7e5f;
+            box-shadow: 0 0 0 3px rgba(255, 126, 95, 0.1);
+        }
+
+        .review-textarea::placeholder {
+            color: #aaa;
+        }
+
+        .submit-btn {
+            background: linear-gradient(to right, #36d1dc, #5b86e5);
+            color: white;
+            border: none;
+            padding: 15px 40px;
+            font-size: 18px;
+            font-weight: 600;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: block;
+            margin: 0 auto;
+            width: 200px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(91, 134, 229, 0.3);
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .rating-footer {
+            text-align: center;
+            padding: 15px;
+            color: #888;
+            font-size: 13px;
+            border-top: 1px solid #eee;
+            background: #f9f9f9;
+        }
+
+        .rating-message {
+            text-align: center;
+            margin-top: 15px;
+            font-size: 14px;
+            color: #666;
+            min-height: 20px;
+        }
+
+        @media (max-width: 576px) {
+            .rating-body {
+                padding: 20px;
+            }
+            
+            .star-label {
+                font-size: 32px;
+            }
+            
+            .submit-btn {
+                width: 100%;
+                padding: 14px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <form method="post" action="/send_rating_review_post/{{ id }}">
+        {% csrf_token %}
+        <div class="rating-container">
+            <div class="rating-header">
+                <h2>Rate Your Experience</h2>
+                <p>Your feedback helps us improve</p>
+            </div>
+            
+            <div class="rating-body">
+                <div class="stars-rating">
+                    <div class="stars-title">How would you rate this experience?</div>
+                    <div class="stars">
+                        <input class="star-input" type="radio" name="star" id="star5" value="5"/>
+                        <label class="star-label" for="star5"><i class="fas fa-star"></i></label>
+                        
+                        <input class="star-input" type="radio" name="star" id="star4" value="4"/>
+                        <label class="star-label" for="star4"><i class="fas fa-star"></i></label>
+                        
+                        <input class="star-input" type="radio" name="star" id="star3" value="3"/>
+                        <label class="star-label" for="star3"><i class="fas fa-star"></i></label>
+                        
+                        <input class="star-input" type="radio" name="star" id="star2" value="2"/>
+                        <label class="star-label" for="star2"><i class="fas fa-star"></i></label>
+                        
+                        <input class="star-input" type="radio" name="star" id="star1" value="1"/>
+                        <label class="star-label" for="star1"><i class="fas fa-star"></i></label>
+                    </div>
+                    <div class="rating-text" id="rating-text">Select your rating</div>
+                </div>
+
+                <div class="review-box">
+                    <label class="review-label">Share your thoughts</label>
+                    <textarea name="review" class="review-textarea" 
+                              placeholder="Tell us about your experience... What did you like? What could be better?" 
+                              rows="4" required></textarea>
+                </div>
+
+                <button type="submit" class="submit-btn">
+                    <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+                
+                <div class="rating-message" id="rating-message"></div>
+            </div>
+            
+            <div class="rating-footer">
+                <p>Your review will be shared anonymously</p>
+            </div>
+        </div>
+    </form>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const starInputs = document.querySelectorAll('.star-input');
+            const ratingText = document.getElementById('rating-text');
+            const ratingMessage = document.getElementById('rating-message');
+            
+            const ratingDescriptions = {
+                1: "Poor - Very disappointed",
+                2: "Fair - Needs improvement",
+                3: "Good - Met expectations",
+                4: "Very Good - Exceeded expectations",
+                5: "Excellent - Outstanding experience"
+            };
+            
+            starInputs.forEach(input => {
+                input.addEventListener('change', function() {
+                    const value = this.value;
+                    ratingText.textContent = ratingDescriptions[value];
+                    ratingText.style.color = "#ff7e5f";
+                    ratingText.style.fontWeight = "500";
+                    
+                    // Add a confirmation message
+                    ratingMessage.textContent = `You selected ${value} star${value > 1 ? 's' : ''}. Thank you!`;
+                    ratingMessage.style.color = "#36d1dc";
+                });
+            });
+            
+            // Add hover effect for star labels
+            const starLabels = document.querySelectorAll('.star-label');
+            starLabels.forEach(label => {
+                label.addEventListener('mouseenter', function() {
+                    const starId = this.getAttribute('for');
+                    const starValue = document.getElementById(starId).value;
+                    ratingText.textContent = ratingDescriptions[starValue];
+                    ratingText.style.color = "#ffc107";
+                });
+                
+                label.addEventListener('mouseleave', function() {
+                    const checkedStar = document.querySelector('.star-input:checked');
+                    if (checkedStar) {
+                        ratingText.textContent = ratingDescriptions[checkedStar.value];
+                        ratingText.style.color = "#ff7e5f";
+                    } else {
+                        ratingText.textContent = "Select your rating";
+                        ratingText.style.color = "#666";
+                    }
+                });
+            });
+            
+            // Form submission feedback
+            const form = document.querySelector('form');
+            form.addEventListener('submit', function(e) {
+                const checkedStar = document.querySelector('.star-input:checked');
+                if (!checkedStar) {
+                    e.preventDefault();
+                    ratingMessage.textContent = "Please select a star rating before submitting.";
+                    ratingMessage.style.color = "#ff4757";
+                    return;
+                }
+                
+                // Optional: Add a loading state
+                const submitBtn = document.querySelector('.submit-btn');
+                submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+                submitBtn.disabled = true;
+            });
+        });
+    </script>
+</body>
+</html>
+
+{% endblock %}

@@ -1,0 +1,3832 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Online Test | InterviewSimulator</title>
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <style>
+        :root {
+            /* Dark Mode (Default) */
+            --primary-color: #3b82f6;
+            --secondary-color: #60a5fa;
+            --accent-color: #93c5fd;
+            --dark-bg: #000000;
+            --card-bg-dark: rgba(30, 30, 30, 0.95);
+            --text-dark: #ffffff;
+            --text-secondary-dark: #a3a3a3;
+            --border-dark: rgba(255, 255, 255, 0.1);
+            --shadow-dark: 0 10px 25px rgba(0, 0, 0, 0.5);
+            
+            /* Light Mode */
+            --light-bg: #ffffff;
+            --card-bg-light: rgba(255, 255, 255, 0.95);
+            --text-light: #000000;
+            --text-secondary-light: #4b5563;
+            --border-light: rgba(0, 0, 0, 0.1);
+            --shadow-light: 0 10px 25px rgba(0, 0, 0, 0.1);
+            
+            /* Common */
+            --border-radius: 16px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', system-ui, sans-serif;
+            background: var(--dark-bg);
+            color: var(--text-dark);
+            min-height: 100vh;
+            padding: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: var(--transition);
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        body.light-mode {
+            background: var(--light-bg);
+            color: var(--text-light);
+        }
+
+        body.fullscreen-mode {
+            padding: 0 !important;
+            margin: 0 !important;
+            overflow: hidden !important;
+        }
+
+        .container {
+            max-width: 800px;
+            width: 100%;
+            margin: 0 auto;
+            padding: 20px;
+            display: none; /* Hidden until fullscreen is entered */
+            opacity: 1;
+            transition: opacity 0.5s ease;
+        }
+
+        .container.loading {
+            opacity: 0.7;
+            pointer-events: none;
+        }
+
+        body.fullscreen-mode .container {
+            display: block !important;
+            max-width: 100% !important;
+            padding: 20px 40px !important;
+            margin-top: 80px !important;
+            min-height: calc(100vh - 160px) !important;
+            display: flex !important;
+            flex-direction: column !important;
+            justify-content: center !important;
+        }
+
+        body.fullscreen-mode .question-card {
+            max-width: 900px !important;
+            margin: 0 auto !important;
+            width: 100% !important;
+            animation: slideInUp 0.5s ease;
+        }
+
+        /* Automatic Fullscreen Overlay */
+        .auto-fullscreen-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            z-index: 9999;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            padding: 40px;
+            text-align: center;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .auto-fullscreen-overlay.hidden {
+            display: none;
+        }
+
+        .auto-fullscreen-icon {
+            font-size: 80px;
+            margin-bottom: 30px;
+            color: var(--primary-color);
+            animation: pulse 2s infinite;
+        }
+
+        .auto-fullscreen-title {
+            font-size: 36px;
+            font-weight: 700;
+            margin-bottom: 20px;
+            background: linear-gradient(135deg, var(--primary-color), var(--accent-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .auto-fullscreen-subtitle {
+            font-size: 18px;
+            color: var(--text-secondary-dark);
+            margin-bottom: 40px;
+            max-width: 600px;
+            line-height: 1.6;
+        }
+
+        .auto-fullscreen-countdown {
+            font-size: 72px;
+            font-weight: 800;
+            font-family: 'Courier New', monospace;
+            color: var(--primary-color);
+            margin: 30px 0;
+            animation: countdownPulse 1s infinite;
+        }
+
+        .auto-fullscreen-progress {
+            width: 300px;
+            height: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 4px;
+            overflow: hidden;
+            margin: 20px 0;
+        }
+
+        .auto-fullscreen-progress-bar {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--accent-color));
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .auto-fullscreen-instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: var(--border-radius);
+            padding: 25px;
+            margin: 30px 0;
+            max-width: 500px;
+            text-align: left;
+        }
+
+        .instruction-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 15px;
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .instruction-item:last-child {
+            margin-bottom: 0;
+            padding-bottom: 0;
+            border-bottom: none;
+        }
+
+        .instruction-icon {
+            width: 40px;
+            height: 40px;
+            background: rgba(59, 130, 246, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+            color: var(--primary-color);
+            font-size: 18px;
+        }
+
+        .instruction-content h4 {
+            margin-bottom: 5px;
+            color: white;
+        }
+
+        .instruction-content p {
+            color: var(--text-secondary-dark);
+            font-size: 14px;
+            line-height: 1.5;
+        }
+
+        .auto-fullscreen-actions {
+            display: flex;
+            gap: 20px;
+            margin-top: 30px;
+        }
+
+        .auto-fs-btn {
+            padding: 15px 40px;
+            border-radius: var(--border-radius);
+            border: none;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            text-decoration: none;
+        }
+
+        .auto-fs-btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            color: white;
+        }
+
+        .auto-fs-btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.4);
+        }
+
+        .auto-fs-btn-secondary {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .auto-fs-btn-secondary:hover {
+            background: rgba(255, 255, 255, 0.2);
+        }
+
+        /* Fullscreen Warning Banner */
+        .fullscreen-warning {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            font-weight: 600;
+            z-index: 10001;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+            animation: pulse-warning-banner 2s infinite !important;
+        }
+
+        @keyframes pulse-warning-banner {
+            0%, 100% {
+                box-shadow: 0 4px 20px rgba(239, 68, 68, 0.3);
+            }
+            50% {
+                box-shadow: 0 4px 30px rgba(239, 68, 68, 0.6);
+            }
+        }
+
+        /* Exam Security Banner */
+        .exam-security-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+            color: white;
+            padding: 12px 20px;
+            text-align: center;
+            font-weight: 500;
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            font-size: 14px;
+            box-shadow: 0 4px 20px rgba(59, 130, 246, 0.3);
+            display: none; /* Hidden until fullscreen */
+        }
+
+        .security-status {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .security-icon {
+            width: 30px;
+            height: 30px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .security-info {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .security-badge {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            padding: 4px 12px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 20px;
+            font-size: 12px;
+        }
+
+        .security-badge i {
+            font-size: 10px;
+        }
+
+        .security-badge.active {
+            background: rgba(34, 197, 94, 0.3);
+        }
+
+        .security-badge.warning {
+            background: rgba(234, 179, 8, 0.3);
+        }
+
+        .security-badge.danger {
+            background: rgba(239, 68, 68, 0.3);
+        }
+
+        /* Browser Lock Overlay */
+        .browser-lock-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.95);
+            z-index: 20000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            backdrop-filter: blur(10px);
+            animation: fadeIn 0.3s ease;
+        }
+
+        .browser-lock-modal {
+            background: var(--card-bg-dark);
+            border-radius: 20px;
+            padding: 40px;
+            max-width: 600px;
+            width: 90%;
+            text-align: center;
+            border: 2px solid #ef4444;
+            animation: modalSlideIn 0.4s ease;
+        }
+
+        .light-mode .browser-lock-modal {
+            background: var(--card-bg-light);
+        }
+
+        .browser-lock-icon {
+            font-size: 80px;
+            color: #ef4444;
+            margin-bottom: 20px;
+        }
+
+        .browser-lock-title {
+            font-size: 28px;
+            color: var(--text-dark);
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .light-mode .browser-lock-title {
+            color: var(--text-light);
+        }
+
+        .browser-lock-message {
+            font-size: 16px;
+            color: var(--text-secondary-dark);
+            margin-bottom: 30px;
+            line-height: 1.6;
+        }
+
+        .light-mode .browser-lock-message {
+            color: var(--text-secondary-light);
+        }
+
+        .violation-countdown {
+            font-size: 48px;
+            font-weight: 700;
+            color: #ef4444;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Prevent Text Selection */
+        .prevent-select {
+            user-select: none;
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+        }
+
+        /* Tab Change Detection */
+        .tab-change-warning {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.9);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            z-index: 10002;
+            backdrop-filter: blur(10px);
+            border: 2px solid #ef4444;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.8);
+            display: none;
+        }
+
+        .tab-change-countdown {
+            font-size: 60px;
+            font-weight: 700;
+            color: #ef4444;
+            margin: 20px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        /* Theme Toggle */
+        .theme-toggle {
+            position: fixed;
+            top: 70px;
+            right: 80px;
+            z-index: 1000;
+            display: none; /* Hidden until fullscreen */
+        }
+
+        body.fullscreen-mode .theme-toggle {
+            display: block !important;
+            top: 50px !important;
+            right: 20px !important;
+            opacity: 0.5 !important;
+            transition: opacity 0.3s !important;
+        }
+
+        body.fullscreen-mode .theme-toggle:hover {
+            opacity: 1 !important;
+        }
+
+        .theme-btn {
+            background: rgba(30, 30, 30, 0.95);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            border-radius: 50px;
+            padding: 10px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            color: white;
+            font-size: 14px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: var(--transition);
+            backdrop-filter: blur(10px);
+        }
+
+        .light-mode .theme-btn {
+            background: rgba(255, 255, 255, 0.95);
+            color: #000000;
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .theme-btn i {
+            font-size: 16px;
+        }
+
+        /* Progress Header */
+        .progress-header {
+            background: var(--card-bg-dark);
+            border-radius: var(--border-radius);
+            padding: 25px 30px;
+            margin-bottom: 30px;
+            box-shadow: var(--shadow-dark);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-dark);
+            transition: var(--transition);
+            animation: slideInDown 0.5s ease;
+        }
+
+        .light-mode .progress-header {
+            background: var(--card-bg-light);
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-light);
+        }
+
+        .progress-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .progress-info {
+            flex: 1;
+        }
+
+        .progress-label {
+            font-size: 14px;
+            color: var(--text-secondary-dark);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            transition: var(--transition);
+        }
+
+        .light-mode .progress-label {
+            color: var(--text-secondary-light);
+        }
+
+        .progress-label i {
+            color: var(--primary-color);
+        }
+
+        .progress-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--text-dark);
+            line-height: 1;
+            transition: var(--transition);
+        }
+
+        .light-mode .progress-value {
+            color: var(--text-light);
+        }
+
+        .progress-value span {
+            font-size: 20px;
+            color: var(--text-secondary-dark);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .light-mode .progress-value span {
+            color: var(--text-secondary-light);
+        }
+
+        .progress-bar-container {
+            flex: 2;
+        }
+
+        .progress-bar {
+            height: 12px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            margin-bottom: 8px;
+            transition: var(--transition);
+        }
+
+        .light-mode .progress-bar {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            border-radius: 6px;
+            transition: width 0.5s ease;
+            width: {% widthratio c 10 100 %}%;
+        }
+
+        .progress-text {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            color: var(--text-secondary-dark);
+            font-weight: 500;
+            transition: var(--transition);
+        }
+
+        .light-mode .progress-text {
+            color: var(--text-secondary-light);
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card-bg-dark);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            box-shadow: var(--shadow-dark);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-dark);
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+            transition: var(--transition);
+            animation: slideInUp 0.5s ease;
+        }
+
+        .light-mode .question-card {
+            background: var(--card-bg-light);
+            box-shadow: var(--shadow-light);
+            border: 1px solid var(--border-light);
+        }
+
+        .question-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 6px;
+            height: 100%;
+            background: linear-gradient(to bottom, var(--primary-color), var(--secondary-color));
+        }
+
+        .question-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .question-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 22px;
+            flex-shrink: 0;
+        }
+
+        .question-title {
+            font-size: 18px;
+            color: var(--text-secondary-dark);
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            transition: var(--transition);
+        }
+
+        .light-mode .question-title {
+            color: var(--text-secondary-light);
+        }
+
+        .question-text {
+            font-size: 22px;
+            line-height: 1.6;
+            color: var(--text-dark);
+            font-weight: 500;
+            margin-bottom: 40px;
+            padding-left: 65px;
+            transition: var(--transition);
+        }
+
+        .light-mode .question-text {
+            color: var(--text-light);
+        }
+
+        /* Options */
+        .options-container {
+            padding-left: 65px;
+        }
+
+        .option-item {
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        .option-input {
+            position: absolute;
+            opacity: 0;
+        }
+
+        .option-label {
+            display: flex;
+            align-items: center;
+            padding: 20px 25px;
+            background: rgba(255, 255, 255, 0.05);
+            border: 2px solid rgba(255, 255, 255, 0.1);
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+            font-size: 16px;
+            color: var(--text-dark);
+            font-weight: 500;
+            position: relative;
+        }
+
+        .light-mode .option-label {
+            background: rgba(0, 0, 0, 0.05);
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            color: var(--text-light);
+        }
+
+        .option-label:hover {
+            background: rgba(255, 255, 255, 0.1);
+            border-color: var(--accent-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .light-mode .option-label:hover {
+            background: rgba(0, 0, 0, 0.1);
+        }
+
+        .option-label::before {
+            content: '';
+            width: 24px;
+            height: 24px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            margin-right: 15px;
+            transition: var(--transition);
+            flex-shrink: 0;
+        }
+
+        .light-mode .option-label::before {
+            border-color: rgba(0, 0, 0, 0.3);
+        }
+
+        .option-input:checked + .option-label {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.2), rgba(96, 165, 250, 0.2));
+            border-color: var(--primary-color);
+            color: var(--text-dark);
+        }
+
+        .light-mode .option-input:checked + .option-label {
+            background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(96, 165, 250, 0.1));
+            color: var(--text-light);
+        }
+
+        .option-input:checked + .option-label::before {
+            border-color: var(--primary-color);
+            background: var(--primary-color);
+            box-shadow: inset 0 0 0 5px var(--text-dark);
+        }
+
+        .light-mode .option-input:checked + .option-label::before {
+            box-shadow: inset 0 0 0 5px var(--text-light);
+        }
+
+        .option-letter {
+            font-weight: 600;
+            color: var(--primary-color);
+            margin-right: 10px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* Submit Button */
+        .submit-section {
+            text-align: center;
+            margin-top: 40px;
+        }
+
+        .submit-btn {
+            display: inline-flex;
+            align-items: center;
+            gap: 12px;
+            padding: 18px 40px;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            border: none;
+            border-radius: 12px;
+            color: white;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            box-shadow: 0 10px 25px rgba(59, 130, 246, 0.3);
+            min-width: 200px;
+        }
+
+        .submit-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(59, 130, 246, 0.4);
+            background: linear-gradient(135deg, var(--secondary-color), var(--accent-color));
+        }
+
+        .submit-btn:active {
+            transform: translateY(-1px);
+        }
+
+        .submit-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+
+        .submit-btn i {
+            font-size: 18px;
+        }
+
+        /* Timer */
+        .timer-container {
+            position: fixed;
+            top: 70px;
+            right: 20px;
+            background: rgba(30, 30, 30, 0.95);
+            backdrop-filter: blur(10px);
+            border-radius: 16px;
+            padding: 20px 30px;
+            color: var(--text-dark);
+            font-size: 18px;
+            font-weight: 600;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5), 0 0 30px rgba(59, 130, 246, 0.1);
+            border: 2px solid rgba(59, 130, 246, 0.3);
+            z-index: 1000;
+            transition: var(--transition);
+            min-width: 160px;
+            text-align: center;
+            display: none; /* Hidden until fullscreen */
+        }
+
+        body.fullscreen-mode .timer-container {
+            display: flex !important;
+            top: 50px !important;
+            right: 200px !important;
+        }
+
+        .light-mode .timer-container {
+            background: rgba(255, 255, 255, 0.98);
+            color: var(--text-light);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1), 0 0 30px rgba(59, 130, 246, 0.1);
+            border: 2px solid rgba(59, 130, 246, 0.2);
+        }
+
+        .timer-container.warning {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.95), rgba(220, 38, 38, 0.95));
+            border-color: rgba(239, 68, 68, 0.8);
+            box-shadow: 0 20px 50px rgba(239, 68, 68, 0.3), 0 0 30px rgba(239, 68, 68, 0.2);
+            animation: pulse-warning 1s infinite;
+        }
+
+        .light-mode .timer-container.warning {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.98), rgba(220, 38, 38, 0.98));
+        }
+
+        .timer-container i {
+            font-size: 18px;
+        }
+
+        @keyframes pulse-warning {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 20px 50px rgba(239, 68, 68, 0.3), 0 0 30px rgba(239, 68, 68, 0.2);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 20px 60px rgba(239, 68, 68, 0.5), 0 0 40px rgba(239, 68, 68, 0.3);
+            }
+        }
+
+        /* Floating Elements */
+        .floating-elements {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            pointer-events: none;
+            z-index: -1;
+        }
+
+        .floating-element {
+            position: absolute;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 50%;
+            animation: float 20s infinite linear;
+        }
+
+        .light-mode .floating-element {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .floating-element:nth-child(1) {
+            width: 200px;
+            height: 200px;
+            top: 10%;
+            left: 5%;
+            background: linear-gradient(135deg, rgba(255, 255, 255, 0.1), transparent);
+            animation-delay: 0s;
+        }
+
+        .light-mode .floating-element:nth-child(1) {
+            background: linear-gradient(135deg, rgba(0, 0, 0, 0.1), transparent);
+        }
+
+        .floating-element:nth-child(2) {
+            width: 150px;
+            height: 150px;
+            bottom: 20%;
+            right: 5%;
+            background: linear-gradient(135deg, transparent, rgba(255, 255, 255, 0.05));
+            animation-delay: -10s;
+        }
+
+        .light-mode .floating-element:nth-child(2) {
+            background: linear-gradient(135deg, transparent, rgba(0, 0, 0, 0.05));
+        }
+
+        @keyframes float {
+            0% { transform: translate(0, 0) rotate(0deg); }
+            25% { transform: translate(20px, 20px) rotate(90deg); }
+            50% { transform: translate(0, 40px) rotate(180deg); }
+            75% { transform: translate(-20px, 20px) rotate(270deg); }
+            100% { transform: translate(0, 0) rotate(360deg); }
+        }
+
+        /* Proctoring Widget */
+        .proctoring-widget {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 280px;
+            border-radius: var(--border-radius);
+            background: var(--card-bg-dark);
+            border: 2px solid var(--border-dark);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.5);
+            z-index: 999;
+            overflow: hidden;
+            transition: var(--transition);
+            display: none; /* Hidden until fullscreen */
+        }
+
+        body.fullscreen-mode .proctoring-widget {
+            display: block !important;
+            bottom: 30px !important;
+            right: 30px !important;
+        }
+
+        .light-mode .proctoring-widget {
+            background: var(--card-bg-light);
+            border-color: var(--border-light);
+            box-shadow: 0 20px 50px rgba(0, 0, 0, 0.1);
+        }
+
+        .proctoring-header {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            padding: 12px;
+            color: white;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+        }
+
+        .camera-feed {
+            width: 100%;
+            height: 210px;
+            background: #000;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .camera-feed video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transform: scaleX(-1);
+        }
+
+        .camera-feed canvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: none;
+        }
+
+        .proctoring-status {
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        .status-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 8px;
+            padding: 6px 0;
+            border-bottom: 1px solid var(--border-dark);
+        }
+
+        .light-mode .status-item {
+            border-bottom-color: var(--border-light);
+        }
+
+        .status-item:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+        }
+
+        .status-label {
+            font-weight: 500;
+            color: var(--text-secondary-dark);
+        }
+
+        .light-mode .status-label {
+            color: var(--text-secondary-light);
+        }
+
+        .status-value {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-weight: 600;
+        }
+
+        .status-badge {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .status-badge.success {
+            background: #10b981;
+            animation: pulse-success 2s infinite;
+        }
+
+        .status-badge.warning {
+            background: #f59e0b;
+            animation: pulse-warning-badge 1s infinite;
+        }
+
+        .status-badge.danger {
+            background: #ef4444;
+            animation: pulse-danger 0.5s infinite;
+        }
+
+        @keyframes pulse-success {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+
+        @keyframes pulse-warning-badge {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.5; }
+        }
+
+        @keyframes pulse-danger {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        .malpractice-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+            padding: 8px;
+            margin: 8px 0;
+            border-radius: 4px;
+            font-size: 11px;
+            color: #ef4444;
+            animation: slideIn 0.3s ease;
+        }
+
+        .light-mode .malpractice-alert {
+            background: rgba(239, 68, 68, 0.1);
+            border-left: 3px solid #ef4444;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        /* Violation Stats */
+        .violation-stats {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+        }
+
+        .light-mode .violation-stats {
+            background: rgba(0, 0, 0, 0.05);
+        }
+
+        .stat-item {
+            flex: 1;
+            text-align: center;
+            padding: 5px;
+            border-radius: 6px;
+            background: rgba(30, 30, 30, 0.8);
+        }
+
+        .light-mode .stat-item {
+            background: rgba(255, 255, 255, 0.8);
+        }
+
+        .stat-label {
+            font-size: 10px;
+            opacity: 0.7;
+        }
+
+        .stat-value {
+            font-size: 14px;
+            font-weight: 600;
+        }
+
+        /* Warning Banner */
+        .warning-banner {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(135deg, #ef4444, #dc2626);
+            color: white;
+            padding: 10px 20px;
+            text-align: center;
+            font-weight: 600;
+            z-index: 10000;
+            animation: slideDown 0.3s ease;
+            display: none;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+            }
+            to {
+                transform: translateY(0);
+            }
+        }
+
+        /* Loading animation */
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .fa-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        /* Error states */
+        .error-state {
+            background: linear-gradient(135deg, rgba(239, 68, 68, 0.1), rgba(220, 38, 38, 0.1)) !important;
+            border-color: #ef4444 !important;
+        }
+
+        /* Success states */
+        .success-state {
+            background: linear-gradient(135deg, rgba(16, 185, 129, 0.1), rgba(5, 150, 105, 0.1)) !important;
+            border-color: #10b981 !important;
+        }
+
+        /* Modal animations */
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px) scale(0.95);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+            }
+        }
+
+        /* Smooth transitions for theme changes */
+        * {
+            transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+        }
+
+        /* Accessibility improvements */
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        /* Focus states for accessibility */
+        :focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 2px;
+        }
+
+        button:focus {
+            outline: 2px solid var(--primary-color);
+            outline-offset: 4px;
+        }
+
+        /* Print styles */
+        @media print {
+            .proctoring-widget,
+            .theme-toggle,
+            .timer-container,
+            .warning-banner,
+            .exam-security-banner,
+            .fullscreen-warning,
+            .tab-change-warning,
+            .browser-lock-overlay,
+            .auto-fullscreen-overlay {
+                display: none !important;
+            }
+        }
+
+        /* Exam Mode Indicator */
+        .exam-mode-indicator {
+            position: fixed;
+            top: 10px;
+            left: 10px;
+            background: rgba(59, 130, 246, 0.9);
+            color: white;
+            padding: 8px 16px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 999;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            display: none; /* Hidden until fullscreen */
+        }
+
+        body.fullscreen-mode .exam-mode-indicator {
+            display: flex !important;
+            top: 50px !important;
+            left: 20px !important;
+        }
+
+        /* Copy Prevention */
+        .copy-protection {
+            -webkit-user-select: none;
+            -moz-user-select: none;
+            -ms-user-select: none;
+            user-select: none;
+            -webkit-touch-callout: none;
+        }
+
+        /* Keyframes for animations */
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            10%, 30%, 50%, 70%, 90% { transform: translateX(-5px); }
+            20%, 40%, 60%, 80% { transform: translateX(5px); }
+        }
+
+        .shake {
+            animation: shake 0.5s ease;
+        }
+
+        /* Custom notification */
+        .custom-notification {
+            position: fixed;
+            top: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(59, 130, 246, 0.95);
+            color: white;
+            padding: 15px 30px;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            z-index: 10000;
+            backdrop-filter: blur(10px);
+            animation: slideDown 0.3s ease;
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.3);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 500;
+        }
+
+        .custom-notification.warning {
+            background: rgba(239, 68, 68, 0.95);
+        }
+
+        .custom-notification.danger {
+            background: rgba(220, 38, 38, 0.95);
+        }
+
+        .light-mode .custom-notification {
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .light-mode .custom-notification.warning {
+            background: rgba(239, 68, 68, 0.95);
+        }
+
+        .light-mode .custom-notification.danger {
+            background: rgba(220, 38, 38, 0.95);
+        }
+
+        /* KBD styling for instructions */
+        kbd {
+            background: linear-gradient(135deg, rgba(255,255,255,0.1), rgba(255,255,255,0.05));
+            border: 1px solid rgba(255,255,255,0.2);
+            border-radius: 4px;
+            padding: 2px 6px;
+            font-family: monospace;
+            font-size: 12px;
+            box-shadow: 0 2px 0 rgba(0,0,0,0.2);
+        }
+
+        .light-mode kbd {
+            background: linear-gradient(135deg, rgba(0,0,0,0.1), rgba(0,0,0,0.05));
+            border: 1px solid rgba(0,0,0,0.2);
+        }
+
+        /* Fullscreen exit prevention */
+        body.fullscreen-mode::before {
+            content: '' !important;
+            position: fixed !important;
+            top: 0 !important;
+            left: 0 !important;
+            right: 0 !important;
+            bottom: 0 !important;
+            z-index: -1 !important;
+            pointer-events: none !important;
+        }
+
+        /* Prevent F11 from being too easy */
+        body.fullscreen-mode * {
+            user-select: none !important;
+            -webkit-user-select: none !important;
+        }
+
+        /* Animations for question transitions */
+        @keyframes slideInUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeOut {
+            from {
+                opacity: 1;
+            }
+            to {
+                opacity: 0;
+            }
+        }
+
+        /* Loading overlay */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 10000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            color: white;
+            display: none;
+        }
+
+        .loading-overlay.active {
+            display: flex;
+            animation: fadeIn 0.3s ease;
+        }
+
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: var(--primary-color);
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 10px;
+            }
+            
+            .theme-toggle {
+                top: 60px;
+                right: 10px;
+            }
+            
+            .timer-container {
+                position: relative;
+                top: auto;
+                right: auto;
+                margin-bottom: 20px;
+                justify-content: center;
+                margin-top: 100px;
+            }
+            
+            body.fullscreen-mode .timer-container {
+                position: fixed !important;
+                top: 50px !important;
+                right: 20px !important;
+                margin: 0 !important;
+                width: 160px !important;
+            }
+            
+            .exam-security-banner {
+                flex-direction: column;
+                gap: 10px;
+                padding: 10px;
+            }
+            
+            .security-info {
+                flex-wrap: wrap;
+                justify-content: center;
+                gap: 8px;
+            }
+            
+            .security-badge {
+                font-size: 10px;
+                padding: 3px 8px;
+            }
+            
+            .progress-content {
+                flex-direction: column;
+                text-align: center;
+            }
+            
+            .progress-bar-container {
+                width: 100%;
+            }
+            
+            .question-card {
+                padding: 25px;
+            }
+            
+            .question-text {
+                padding-left: 0;
+                font-size: 18px;
+            }
+            
+            .options-container {
+                padding-left: 0;
+            }
+            
+            .question-header {
+                margin-bottom: 20px;
+            }
+            
+            .question-text {
+                margin-bottom: 30px;
+            }
+            
+            .proctoring-widget {
+                position: fixed;
+                bottom: 10px;
+                right: 10px;
+                width: 200px;
+                z-index: 9999;
+            }
+            
+            .camera-feed {
+                height: 150px;
+            }
+            
+            .violation-stats {
+                flex-direction: column;
+                gap: 5px;
+            }
+            
+            body.fullscreen-mode .theme-toggle {
+                top: 70px !important;
+                right: 10px !important;
+                font-size: 12px !important;
+            }
+            
+            body.fullscreen-mode .exam-mode-indicator {
+                top: 70px !important;
+                left: 10px !important;
+                font-size: 10px !important;
+            }
+            
+            body.fullscreen-mode .container {
+                padding: 20px !important;
+                margin-top: 100px !important;
+            }
+            
+            .auto-fullscreen-overlay {
+                padding: 20px;
+            }
+            
+            .auto-fullscreen-title {
+                font-size: 28px;
+            }
+            
+            .auto-fullscreen-countdown {
+                font-size: 48px;
+            }
+            
+            .auto-fullscreen-actions {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .question-card {
+                padding: 20px;
+            }
+            
+            .option-label {
+                padding: 15px 20px;
+                font-size: 14px;
+            }
+            
+            .submit-btn {
+                padding: 15px 30px;
+                font-size: 14px;
+                min-width: 180px;
+            }
+            
+            .question-text {
+                font-size: 16px;
+            }
+            
+            .theme-btn {
+                padding: 8px 15px;
+                font-size: 12px;
+            }
+            
+            .progress-value {
+                font-size: 24px;
+            }
+            
+            .progress-value span {
+                font-size: 16px;
+            }
+            
+            .proctoring-widget {
+                width: 180px;
+            }
+            
+            .camera-feed {
+                height: 120px;
+            }
+            
+            .browser-lock-modal {
+                padding: 20px;
+            }
+            
+            .browser-lock-title {
+                font-size: 20px;
+            }
+            
+            .violation-countdown {
+                font-size: 36px;
+            }
+        }
+        
+        /* Animations for auto fullscreen */
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.7; }
+        }
+        
+        @keyframes countdownPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+    </style>
+</head>
+<body class="dark-mode">
+    <!-- Automatic Fullscreen Overlay -->
+    <div class="auto-fullscreen-overlay" id="autoFullscreenOverlay">
+        <div class="auto-fullscreen-icon">
+            <i class="fas fa-expand-arrows-alt"></i>
+        </div>
+        <h1 class="auto-fullscreen-title">Secure Exam Environment Required</h1>
+        <p class="auto-fullscreen-subtitle">
+            This exam requires fullscreen mode to ensure academic integrity and prevent malpractice.<br>
+            The system will automatically enter fullscreen mode.
+        </p>
+        
+        <div class="auto-fullscreen-progress">
+            <div class="auto-fullscreen-progress-bar" id="autoFullscreenProgressBar"></div>
+        </div>
+        
+        <div class="auto-fullscreen-countdown" id="autoFullscreenCountdown">5</div>
+        
+        <div class="auto-fullscreen-instructions">
+            <div class="instruction-item">
+                <div class="instruction-icon">
+                    <i class="fas fa-shield-alt"></i>
+                </div>
+                <div class="instruction-content">
+                    <h4>Security Protocols Active</h4>
+                    <p>Tab switching, copy-paste, and unauthorized shortcuts are blocked</p>
+                </div>
+            </div>
+            <div class="instruction-item">
+                <div class="instruction-icon">
+                    <i class="fas fa-video"></i>
+                </div>
+                <div class="instruction-content">
+                    <h4>Proctoring Enabled</h4>
+                    <p>Camera monitoring ensures exam integrity throughout</p>
+                </div>
+            </div>
+            <div class="instruction-item">
+                <div class="instruction-icon">
+                    <i class="fas fa-clock"></i>
+                </div>
+                <div class="instruction-content">
+                    <h4>Timer Starts Automatically</h4>
+                    <p>Exam timer begins when fullscreen is activated</p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="auto-fullscreen-actions">
+            <button class="auto-fs-btn auto-fs-btn-primary" id="enableFullscreenNowBtn">
+                <i class="fas fa-expand"></i>
+                Enter Fullscreen Now
+            </button>
+            <button class="auto-fs-btn auto-fs-btn-secondary" id="skipFullscreenBtn">
+                <i class="fas fa-forward"></i>
+                Continue Without Fullscreen
+            </button>
+        </div>
+        
+        <div style="margin-top: 30px; font-size: 12px; color: var(--text-secondary-dark);">
+            <i class="fas fa-exclamation-triangle"></i>
+            Note: Exiting fullscreen during the exam will be recorded as a violation
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div style="font-size: 18px; font-weight: 600; margin-bottom: 10px;">Loading Next Question</div>
+        <div style="font-size: 14px; opacity: 0.8;">Please wait while we prepare the next question...</div>
+    </div>
+
+    <!-- Exam Security Banner -->
+    <div class="exam-security-banner" id="examSecurityBanner">
+        <div class="security-status">
+            <div class="security-icon">
+                <i class="fas fa-shield-alt"></i>
+            </div>
+            <div>
+                <strong>SECURE EXAM MODE ACTIVE</strong>
+                <span style="margin-left: 10px; font-size: 12px; opacity: 0.9;">All security protocols enabled</span>
+            </div>
+        </div>
+        <div class="security-info">
+            <div class="security-badge" id="fullscreenBadge">
+                <i class="fas fa-check-circle"></i>
+                <span>Fullscreen</span>
+            </div>
+            <div class="security-badge" id="tabLockBadge">
+                <i class="fas fa-check-circle"></i>
+                <span>Tab Locked</span>
+            </div>
+            <div class="security-badge" id="browserLockBadge">
+                <i class="fas fa-check-circle"></i>
+                <span>Browser Locked</span>
+            </div>
+            <div class="security-badge" id="proctoringBadge">
+                <i class="fas fa-video"></i>
+                <span>Proctoring Active</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Fullscreen Warning -->
+    <div class="fullscreen-warning" id="fullscreenWarning" style="display: none;">
+        <i class="fas fa-exclamation-triangle"></i>
+        <span>Please return to fullscreen mode to continue the exam.</span>
+        <button id="enterFullscreenBtn" style="margin-left: 20px; padding: 5px 15px; background: white; color: #dc2626; border: none; border-radius: 5px; font-weight: 600; cursor: pointer;">
+            Enter Fullscreen
+        </button>
+    </div>
+
+    <!-- Timer -->
+    <div class="timer-container" id="timer">
+        <div style="text-align: center;">
+            <div style="font-size: 0.85rem; opacity: 0.7; margin-bottom: 5px;">
+                <i class="fas fa-hourglass-start"></i> Exam Duration
+            </div>
+            <div id="timeDisplay" style="font-size: 2rem; font-weight: 700; letter-spacing: 2px;">10:00</div>
+            <div style="font-size: 0.75rem; opacity: 0.6; margin-top: 5px;">
+                <i class="fas fa-info-circle"></i> Time Remaining
+            </div>
+        </div>
+    </div>
+
+    <!-- Proctoring Widget with Camera -->
+    <div class="proctoring-widget" id="proctoringWidget" data-candidate-id="{{ candidate_id|default:0 }}" data-candidate-name="{{ candidate_name|default:'Candidate' }}">
+        <div class="proctoring-header">
+            <i class="fas fa-video"></i>
+            <span>Proctoring Monitor</span>
+            <i class="fas fa-dot-circle" style="margin-left: auto; font-size: 10px;"></i>
+        </div>
+        <div class="camera-feed" id="cameraFeed">
+            <video id="examVideo" playsinline muted autoplay></video>
+            <canvas id="detectionCanvas" style="display: none;"></canvas>
+        </div>
+        <div class="proctoring-status" id="proctoringStatus">
+            <div class="status-item">
+                <span class="status-label">Camera Status</span>
+                <span class="status-value">
+                    <span class="status-badge" id="cameraBadge"></span>
+                    <span id="cameraStatusText">Initializing...</span>
+                </span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Face Detected</span>
+                <span class="status-value" id="faceCount">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Head Position</span>
+                <span class="status-value" id="headPosition">-</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Violations</span>
+                <span class="status-value" id="violationCount" data-initial="{{ no_of_unknown_person|add:multiple_person|default:0 }}">{{ no_of_unknown_person|add:multiple_person|default:0 }}</span>
+            </div>
+            <div id="malpracticeAlerts"></div>
+        </div>
+        
+        <!-- Violation Statistics -->
+        <div class="violation-stats">
+            <div class="stat-item">
+                <div class="stat-label">No Face</div>
+                <div class="stat-value" id="noFaceCount" data-initial="{{ no_of_unknown_person|default:0 }}">{{ no_of_unknown_person|default:0 }}</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Multi Face</div>
+                <div class="stat-value" id="multiFaceCount" data-initial="{{ multiple_person|default:0 }}">{{ multiple_person|default:0 }}</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-label">Total</div>
+                <div class="stat-value" id="totalViolations" data-initial="{{ no_of_unknown_person|add:multiple_person|default:0 }}">{{ no_of_unknown_person|add:multiple_person|default:0 }}</div>
+            </div>
+        </div>
+        
+        <div class="proctoring-status" style="border-top: 1px solid var(--border-dark); padding-top: 10px; margin-top: 10px;">
+            <div class="status-item">
+                <span class="status-label">Candidate</span>
+                <span class="status-value" id="candidateDisplay">{{ candidate_name|default:'Candidate' }}</span>
+            </div>
+            <div class="status-item">
+                <span class="status-label">Exam Status</span>
+                <span class="status-value" id="examStatusText">Starting...</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Floating Background Elements -->
+    <div class="floating-elements">
+        <div class="floating-element"></div>
+        <div class="floating-element"></div>
+    </div>
+
+    <div class="container" id="examContainer" data-candidate-id="{{ candidate_id|default:0 }}">
+
+        <!-- Hidden fallback for candidate id so proctoring JS can always read it -->
+        <input type="hidden" id="candidate_id" name="candidate_id" value="{{ candidate_id|default:0 }}" />
+        <!-- Progress Header -->
+        <div class="progress-header">
+            <div class="progress-content">
+                <div class="progress-info">
+                    <div class="progress-label">
+                        <i class="fas fa-list-ol"></i>
+                        Question Progress
+                    </div>
+                    <div class="progress-value" id="progressValue">
+                        {{ request.session.count }} <span>/ {{ request.session.tq }}</span>
+                    </div>
+                </div>
+                <div class="progress-bar-container">
+                    <div class="progress-bar">
+                        <div class="progress-fill" id="progressFill"></div>
+                    </div>
+                    <div class="progress-text">
+                        <span>Question <span id="currentQuestion">{{ request.session.count }}</span></span>
+                        <span>{{ request.session.tq }} Questions Total</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card" id="questionCard">
+            <div class="question-header">
+                <div class="question-icon">
+                    <i class="fas fa-question-circle"></i>
+                </div>
+                <div class="question-title">
+                    Multiple Choice Question
+                </div>
+            </div>
+            
+            <div class="question-text" id="questionText">
+                {{ data.questions }}
+            </div>
+
+            <form id="questionForm" name="form1" method="post" action="/handle_post/{{ data.id }}" data-question-id="{{ data.id }}">
+                {% csrf_token %}
+                <input type="hidden" name="index" value="{{ data.question }}" />
+                <input type="hidden" name="question_index" id="questionIndex" value="{{ request.session.count }}" />
+                <input type="hidden" name="total_questions" id="totalQuestions" value="{{ request.session.tq }}" />
+                <input type="hidden" name="selected_answer" id="selected_answer" value="{{ data.correct_answer }}" />
+                
+                <div class="options-container" id="optionsContainer">
+                    <div class="option-item">
+                        <input class="option-input" type="radio" name="answer" value="{{ data.option1 }}" id="option1" required />
+                        <label class="option-label" for="option1">
+                            <span class="option-letter">A</span>
+                            <span class="option-text">{{ data.option1 }}</span>
+                        </label>
+                    </div>
+                    
+                    <div class="option-item">
+                        <input class="option-input" type="radio" name="answer" value="{{ data.option2 }}" id="option2" required />
+                        <label class="option-label" for="option2">
+                            <span class="option-letter">B</span>
+                            <span class="option-text">{{ data.option2 }}</span>
+                        </label>
+                    </div>
+                    
+                    <div class="option-item">
+                        <input class="option-input" type="radio" name="answer" value="{{ data.option3 }}" id="option3" required />
+                        <label class="option-label" for="option3">
+                            <span class="option-letter">C</span>
+                            <span class="option-text">{{ data.option3 }}</span>
+                        </label>
+                    </div>
+                    
+                    <div class="option-item">
+                        <input class="option-input" type="radio" name="answer" value="{{ data.option4 }}" id="option4" required />
+                        <label class="option-label" for="option4">
+                            <span class="option-letter">D</span>
+                            <span class="option-text">{{ data.option4 }}</span>
+                        </label>
+                    </div>
+                </div>
+
+                <div class="submit-section">
+                    <button type="submit" class="submit-btn" id="submitBtn" disabled>
+                        <i class="fas fa-paper-plane"></i>
+                        Submit Answer
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        // ===== SIMPLE PROCTORING SYSTEM =====
+        class SimpleProctoringSystem {
+            constructor() {
+                this.video = document.getElementById('examVideo');
+                this.cameraStatusText = document.getElementById('cameraStatusText');
+                this.cameraBadge = document.getElementById('cameraBadge');
+                this.faceCount = document.getElementById('faceCount');
+                this.headPosition = document.getElementById('headPosition');
+                this.examStatusText = document.getElementById('examStatusText');
+                this.noFaceCount = document.getElementById('noFaceCount');
+                this.multiFaceCount = document.getElementById('multiFaceCount');
+                this.totalViolations = document.getElementById('totalViolations');
+                this.violationCount = document.getElementById('violationCount');
+                
+                // Initialize candidate ID from template context with fallback
+                try {
+                    this.candidateId = {{ candidate_id|default:0 }};
+                    if (!this.candidateId || isNaN(this.candidateId)) {
+                        this.candidateId = 0;
+                    }
+                } catch(e) {
+                    console.warn('Could not parse candidate_id:', e);
+                    this.candidateId = 0;
+                }
+                
+                this.cameraActive = false;
+                this.stream = null;
+                this.detectionInterval = null;
+                this.faceDetectedCount = 0;
+                this.noFaceDetectedCount = 0;
+                this.multiFaceDetectedCount = 0;
+                this.simulationModeNotificationShown = false;
+                this.faceVerified = false;  // Track if face has been verified
+                
+                // Initialize proctoring monitor display with existing data
+                this.initializeProctoringDisplay();
+                
+                console.log('🎥 Simple Proctoring System initialized', { candidateId: this.candidateId });
+            }
+            
+            initializeProctoringDisplay() {
+                // Initialize proctoring monitor display with template context values
+                try {
+                    // Try to get values from template context first, fallback to data attributes
+                    let noFaceValue = {{ no_of_unknown_person|default:0 }};
+                    let multiFaceValue = {{ multiple_person|default:0 }};
+                    
+                    // Fallback to data attributes if template variables didn't render
+                    const procWidget = document.getElementById('proctoringWidget');
+                    if (!noFaceValue && this.noFaceCount?.dataset?.initial) {
+                        noFaceValue = parseInt(this.noFaceCount.dataset.initial) || 0;
+                    }
+                    if (!multiFaceValue && this.multiFaceCount?.dataset?.initial) {
+                        multiFaceValue = parseInt(this.multiFaceCount.dataset.initial) || 0;
+                    }
+                    
+                    const totalValue = noFaceValue + multiFaceValue;
+                    
+                    // Update violation stats display
+                    if (this.noFaceCount) {
+                        this.noFaceCount.textContent = noFaceValue;
+                        this.noFaceDetectedCount = noFaceValue;
+                    }
+                    if (this.multiFaceCount) {
+                        this.multiFaceCount.textContent = multiFaceValue;
+                        this.multiFaceDetectedCount = multiFaceValue;
+                    }
+                    if (this.totalViolations) {
+                        this.totalViolations.textContent = totalValue;
+                    }
+                    if (this.violationCount) {
+                        this.violationCount.textContent = totalValue;
+                        if (totalValue > 0) {
+                            this.violationCount.style.color = '#ef4444';
+                        }
+                    }
+                    
+                    console.log('✅ Proctoring display initialized:', {
+                        noFace: noFaceValue,
+                        multiFace: multiFaceValue,
+                        total: totalValue
+                    });
+                } catch(e) {
+                    console.warn('Could not initialize proctoring display:', e);
+                }
+            }
+            
+            async start() {
+                console.log('🚀 Starting camera...');
+                this.updateStatus('Starting camera...', 'warning');
+                
+                try {
+                    // Request camera access
+                    this.stream = await navigator.mediaDevices.getUserMedia({
+                        video: {
+                            width: { ideal: 640 },
+                            height: { ideal: 480 },
+                            facingMode: 'user'
+                        },
+                        audio: false
+                    });
+                    
+                    // Set video source
+                    this.video.srcObject = this.stream;
+                    
+                    // Wait for video to load
+                    await new Promise((resolve) => {
+                        this.video.onloadedmetadata = () => {
+                            this.video.play();
+                            resolve();
+                        };
+                    });
+                    
+                    // Camera is active
+                    this.cameraActive = true;
+                    this.updateStatus('Active', 'success');
+                    this.examStatusText.textContent = 'Active';
+                    this.examStatusText.style.color = '#10b981';
+                    
+                    // Start face detection simulation
+                    this.startFaceDetection();
+                    
+                    console.log('✅ Camera started successfully');
+                    this.showNotification('Camera activated successfully', 'success');
+                    
+                } catch (error) {
+                    console.error('❌ Camera error:', error);
+                    this.handleCameraError(error);
+                }
+            }
+            
+            updateStatus(status, type = 'warning') {
+                this.cameraStatusText.textContent = status;
+                
+                // Update badge
+                if (this.cameraBadge) {
+                    this.cameraBadge.className = 'status-badge';
+                    if (type === 'success') {
+                        this.cameraBadge.classList.add('success');
+                    } else if (type === 'warning') {
+                        this.cameraBadge.classList.add('warning');
+                    } else if (type === 'danger') {
+                        this.cameraBadge.classList.add('danger');
+                    }
+                }
+            }
+            
+            startFaceDetection() {
+                // Clear any existing interval
+                if (this.detectionInterval) {
+                    clearInterval(this.detectionInterval);
+                }
+                
+                // Perform health check to verify backend is responsive
+                this.checkProctoringBackendHealth();
+                
+                // Start real face detection from video stream with throttling
+                let isRequestInProgress = false; // Flag to prevent overlapping requests
+                this.detectionInterval = setInterval(() => {
+                    // Skip if previous request is still pending
+                    if (isRequestInProgress) {
+                        console.warn('⏭️ Skipping face detection - previous request still in progress');
+                        return;
+                    }
+                    
+                    isRequestInProgress = true;
+                    this.performRealFaceDetection().finally(() => {
+                        isRequestInProgress = false;
+                    });
+                }, 5000); // Check every 5 seconds (increased from 3 to account for processing time)
+                
+                // Skip initial immediate call - wait for first interval to avoid overload
+            }
+            
+            async checkProctoringBackendHealth() {
+                /**
+                 * Check if proctoring backend is healthy before starting detection
+                 * This helps diagnose issues when the system falls back to simulation mode
+                 */
+                try {
+                    const response = await fetch('/proctoring_health_check', {
+                        method: 'GET',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        }
+                    });
+                    
+                    const data = await response.json();
+                    
+                    if (response.ok && data.status === 'healthy') {
+                        console.log('✅ Proctoring backend is healthy:', data);
+                    } else {
+                        console.warn('⚠️ Proctoring backend unhealthy:', {
+                            status: data.status,
+                            message: data.message,
+                            error: data.error,
+                            services: data.services
+                        });
+                        this.showNotification('Face detection system is initializing. Basic monitoring enabled.', 'warning');
+                    }
+                } catch (error) {
+                    console.error('❌ Could not reach proctoring health check endpoint:', {
+                        error: error.message,
+                        endpoint: '/proctoring_health_check',
+                        recommendation: 'Ensure Django backend is running'
+                    });
+                }
+            }
+            
+            async performRealFaceDetection() {
+                if (!this.cameraActive || !this.video) return;
+                
+                try {
+                    // Capture frame from video feed with optimized compression
+                    const canvas = document.createElement('canvas');
+                    
+                    // Reduce resolution for faster processing and smaller payload
+                    const scale = 0.7; // 70% of original size
+                    canvas.width = Math.floor(this.video.videoWidth * scale);
+                    canvas.height = Math.floor(this.video.videoHeight * scale);
+                    
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(this.video, 0, 0, canvas.width, canvas.height);
+                    
+                    // Convert to base64 with reduced quality (0.6 JPEG quality = smaller size)
+                    const frameData = canvas.toDataURL('image/jpeg', 0.6).split(',')[1];
+                    
+                    // Check payload size before sending
+                    if (frameData.length > 2 * 1024 * 1024) {
+                        console.warn('⚠️ Image payload too large:', Math.round(frameData.length / 1024), 'KB');
+                        // Skip this check, try again next interval
+                        return;
+                    }
+                    
+                    // Get CSRF token
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                    
+                    // Create abort controller for timeout
+                    const controller = new AbortController();
+                    const timeoutId = setTimeout(() => controller.abort(), 30000); // 30 second timeout (backend face encoding can take 20-25s)
+                    
+                    // Send to backend for real face detection and proctoring check
+                    const response = await fetch('/check_proctoring_api', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify({
+                            image_data: `data:image/jpeg;base64,${frameData}`,
+                            candidate_id: this.candidateId
+                        }),
+                        signal: controller.signal
+                    });
+                    
+                    clearTimeout(timeoutId);
+                    
+                    if (!response.ok) {
+                        console.error('❌ Proctoring API Error:', {
+                            status: response.statusText,
+                            statusCode: response.status,
+                            url: '/check_proctoring_api'
+                        });
+                        // Continue without blocking - network error is not a violation
+                        return;
+                    }
+                    
+                    const result = await response.json();
+                    this.updateDetectionResults(result);
+                    
+                } catch (error) {
+                    // Handle different error types
+                    if (error.name === 'AbortError') {
+                        console.error('❌ Proctoring check timeout - Request exceeded 30 seconds. Backend may be slow or unresponsive.', {
+                            endpoint: '/check_proctoring_api',
+                            timeout: '30s',
+                            timestamp: new Date().toISOString()
+                        });
+                    } else if (error instanceof TypeError) {
+                        console.error('❌ Network error during proctoring check:', {
+                            error: error.message,
+                            endpoint: '/check_proctoring_api',
+                            possibleCauses: ['Server not responding', 'Network connectivity issue', 'CORS issue', 'SSL/TLS error']
+                        });
+                    } else {
+                        console.error('❌ Proctoring check failed:', {
+                            error: error.message,
+                            errorName: error.name,
+                            endpoint: '/check_proctoring_api'
+                        });
+                    }
+                    // Log and continue without blocking - let backend issues not affect exam
+                    this.handleDetectionError(error);
+                }
+            }
+            
+            updateDetectionResults(data) {
+                // Handle exam blocked scenarios
+                if (!data.success && data.exam_blocked) {
+                    console.error('❌ EXAM BLOCKED:', data.message);
+                    this.cameraActive = false;
+                    if (this.stream) {
+                        this.stream.getTracks().forEach(track => track.stop());
+                    }
+                    clearInterval(this.detectionInterval);
+                    
+                    alert(data.message);
+                    
+                    // Redirect after alert is acknowledged
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/view_applied_exam';
+                    }, 500);
+                    return;
+                }
+                
+                // Handle face verification failures
+                if (!data.success && data.violation_type === 'face_mismatch') {
+                    console.error('❌ FACE MISMATCH:', data.message);
+                    this.cameraActive = false;
+                    if (this.stream) {
+                        this.stream.getTracks().forEach(track => track.stop());
+                    }
+                    clearInterval(this.detectionInterval);
+                    
+                    alert(data.message);
+                    
+                    // Redirect after alert is acknowledged
+                    setTimeout(() => {
+                        window.location.href = data.redirect || '/student_home';
+                    }, 500);
+                    return;
+                }
+                
+                // Handle proctoring errors
+                if (!data.success) {
+                    console.error('Detection error:', data?.message);
+                    return;
+                }
+                
+                // PROCESS VIOLATIONS
+                const violations = data.violations || [];
+                const facesDetected = data.heads_detected || 0;
+                
+                // Check for head movement violation
+                const headMovementViolation = violations.find(v => v.type === 'head_movement');
+                if (headMovementViolation) {
+                    console.warn('⚠️ Head movement detected:', headMovementViolation.message);
+                    this.headPosition.textContent = headMovementViolation.message.includes('turned') ? 'Turned Away' : 'Irregular';
+                    this.headPosition.style.color = '#f59e0b';
+                    // Log head movement violation
+                    this.logViolation('head_movement', headMovementViolation.message);
+                } else if (facesDetected === 1) {
+                    this.faceDetectedCount++;
+                    this.faceCount.textContent = '✅ 1 Face';
+                    this.faceCount.style.color = '#10b981';
+                    this.headPosition.textContent = 'Facing Camera';
+                    this.headPosition.style.color = '#10b981';
+                }
+                
+                // Check for no face violation
+                const noFaceViolation = violations.find(v => v.type === 'no_face');
+                if (noFaceViolation) {
+                    // Use backend count instead of local tracking
+                    const backendNoFaceCount = data.no_face_count || 0;
+                    this.noFaceCount.textContent = backendNoFaceCount;
+                    this.noFaceDetectedCount = backendNoFaceCount;
+                    this.faceCount.textContent = '❌ No Face';
+                    this.faceCount.style.color = '#ef4444';
+                    this.headPosition.textContent = 'None';
+                    this.headPosition.style.color = '#ef4444';
+                    this.logViolation('no_face', noFaceViolation.message);
+                }
+                
+                // Check for multiple faces violation
+                const multiFaceViolation = violations.find(v => v.type === 'multiple_faces');
+                if (multiFaceViolation) {
+                    // Use backend count instead of local tracking
+                    const backendMultiFaceCount = data.multi_face_count || 0;
+                    this.multiFaceDetectedCount = backendMultiFaceCount;
+                    if (this.multiFaceCount) {
+                        this.multiFaceCount.textContent = backendMultiFaceCount;
+                        console.log('[Detection] Updated multiFaceCount DOM to', backendMultiFaceCount);
+                    }
+                    this.faceCount.textContent = '⚠️ Multiple Faces';
+                    this.faceCount.style.color = '#f59e0b';
+                    this.headPosition.textContent = 'Multiple';
+                    this.headPosition.style.color = '#f59e0b';
+                    this.logViolation('multiple_faces', multiFaceViolation.message);
+                    console.log('[Detection] multiFaceDetectedCount variable is now', this.multiFaceDetectedCount);
+                }
+                
+                // Update total violations count from backend data
+                const backendNoFaceCount = data.no_face_count || this.noFaceDetectedCount || 0;
+                const backendMultiFaceCount = data.multi_face_count || this.multiFaceDetectedCount || 0;
+                const total = backendNoFaceCount + backendMultiFaceCount;
+                
+                this.totalViolations.textContent = total;
+                this.violationCount.textContent = total;
+                
+                if (total > 0) {
+                    this.violationCount.style.color = '#ef4444';
+                }
+                
+                // Update proctoring badge
+                if (facesDetected === 1 && violations.length === 0) {
+                    document.getElementById('proctoringBadge').classList.add('active');
+                    document.getElementById('proctoringBadge').innerHTML = '<i class="fas fa-check-circle"></i><span>Proctoring Active</span>';
+                } else if (violations.length > 0) {
+                    document.getElementById('proctoringBadge').classList.remove('active');
+                    document.getElementById('proctoringBadge').classList.add('warning');
+                    document.getElementById('proctoringBadge').innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>⚠️ ' + violations.length + ' Issue(s) Detected</span>';
+                }
+                
+                console.log('✅ Proctoring check complete:', {
+                    faces_detected: facesDetected,
+                    violations: violations.length,
+                    face_verified: data.face_verified,
+                    match_score: data.face_match_score
+                });
+                
+                // Update face verification status (SimpleProctoringSystem local state)
+                this.faceVerified = data.face_verified === true;
+
+                // Notify the global controller (AutomaticFullscreenController) so UI can respond
+                try {
+                    if (window.autoFullscreenController) {
+                        window.autoFullscreenController.faceVerified = this.faceVerified;
+
+                        // If face verified and an answer is selected, enable the controller's submit button
+                        if (this.faceVerified) {
+
+                            const selected = document.querySelector('input[name="answer"]:checked');
+                            const ctrl = window.autoFullscreenController;
+                            if (selected && ctrl && ctrl.submitBtn) {
+                                ctrl.submitBtn.disabled = false;
+                                ctrl.submitBtn.title = '';
+                            }
+                        }
+                    }
+                } catch (e) {
+                    console.warn('Could not notify controller of face verification:', e);
+                }
+            }
+            
+            handleDetectionError(error = null) {
+                // If backend detection fails, log it but continue
+                console.warn('⚠️ Real face detection unavailable, falling back to simulation mode', {
+                    error: error ? error.message : 'Unknown error',
+                    errorName: error ? error.name : 'N/A',
+                    reason: 'Backend proctoring API unreachable or timeout',
+                    timestamp: new Date().toISOString(),
+                    recommendation: 'Check if Django backend is running on /check_proctoring_api endpoint'
+                });
+                this.fallbackToSimulation();
+            }
+            
+            fallbackToSimulation() {
+                // Fallback to simple simulation if backend is unavailable
+                // Note: (Sim) indicates simulation mode - real face detection not available
+                // Show notification once when entering simulation mode
+                if (!this.simulationModeNotificationShown) {
+                    this.showNotification('⚠️ Running in Simulation Mode - Real face detection unavailable. Check browser console for details.', 'warning');
+                    this.simulationModeNotificationShown = true;
+                }
+                const random = Math.random();
+                if (random < 0.7) {
+                    this.faceDetectedCount++;
+                    this.faceCount.textContent = '✅ 1 Face (Sim)';
+                    this.faceCount.style.color = '#10b981';
+                    this.headPosition.textContent = 'Center (Sim)';
+                    this.headPosition.style.color = '#10b981';
+                } else if (random < 0.85) {
+                    this.noFaceDetectedCount++;
+                    this.noFaceCount.textContent = this.noFaceDetectedCount;
+                    this.faceCount.textContent = '❌ No Face (Sim)';
+                    this.faceCount.style.color = '#ef4444';
+                    this.logViolation('no_face');
+                } else {
+                    this.multiFaceDetectedCount++;
+                    if (this.multiFaceCount) {
+                        this.multiFaceCount.textContent = this.multiFaceDetectedCount;
+                        console.log('[Sim] Updated multiFaceCount DOM to', this.multiFaceDetectedCount);
+                    }
+                    this.faceCount.textContent = '⚠️ 2+ Faces (Sim)';
+                    this.faceCount.style.color = '#f59e0b';
+                    this.logViolation('multiple_faces');
+                    console.log('[Sim] multiFaceDetectedCount variable is now', this.multiFaceDetectedCount);
+                }
+                const total = this.noFaceDetectedCount + this.multiFaceDetectedCount;
+                this.totalViolations.textContent = total;
+                this.violationCount.textContent = total;
+                if (total > 0) {
+                    this.violationCount.style.color = '#ef4444';
+                }
+            }
+            
+            logViolation(type, details = null) {
+                const now = new Date().toLocaleTimeString();
+                let message = '';
+                let icon = '⚠️';
+                
+                switch (type) {
+                    case 'no_face':
+                        message = 'No face detected in frame';
+                        icon = '❌';
+                        break;
+                    case 'multiple_faces':
+                        message = `${details || 'Multiple'} faces detected`;
+                        icon = '⚠️';
+                        break;
+                    case 'unknown_person':
+                        message = `Unknown person detected (${details} person${details > 1 ? 's' : ''})`;
+                        icon = '👤';
+                        break;
+                    case 'right_click':
+                        message = 'Right-click attempt detected';
+                        break;
+                    case 'copy_attempt':
+                        message = 'Copy attempt detected';
+                        break;
+                    case 'paste_attempt':
+                        message = 'Paste attempt detected';
+                        break;
+                    case 'screenshot_attempt':
+                        message = 'Screenshot attempt detected';
+                        break;
+                    case 'window_switch':
+                        message = 'Tab/Window switch detected';
+                        break;
+                    case 'tab_hidden':
+                        message = 'Tab hidden/switched away';
+                        break;
+                    case 'fullscreen_exit':
+                        message = 'Exited fullscreen mode';
+                        break;
+                    case 'back_button':
+                        message = 'Back button attempt detected';
+                        break;
+                    case 'keyboard_shortcut':
+                        message = `Keyboard shortcut blocked: ${details}`;
+                        break;
+                }
+                
+                // Create alert
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'malpractice-alert';
+                alertDiv.innerHTML = `<strong>${icon} ${type === 'no_face' ? 'No Face' : type === 'multiple_faces' ? 'Multiple Faces' : 'Violation'} - ${now}</strong><br>${message}`;
+                
+                const alertsContainer = document.getElementById('malpracticeAlerts');
+                if (alertsContainer) {
+                    alertsContainer.insertBefore(alertDiv, alertsContainer.firstChild);
+                    
+                    // Keep only last 5 alerts
+                    while (alertsContainer.children.length > 5) {
+                        alertsContainer.removeChild(alertsContainer.lastChild);
+                    }
+                    
+                    // Auto-remove after 15 seconds
+                    setTimeout(() => {
+                        if (alertDiv.parentNode === alertsContainer) {
+                            alertDiv.style.opacity = '0';
+                            setTimeout(() => {
+                                if (alertDiv.parentNode === alertsContainer) {
+                                    alertsContainer.removeChild(alertDiv);
+                                }
+                            }, 500);
+                        }
+                    }, 15000);
+                }
+                
+                // Send violation to backend for logging
+                this.sendViolationToBackend(type, message, details);
+                
+                console.warn(`🚨 Violation Logged: ${type} - ${message}`);
+            }
+            
+            async sendViolationToBackend(type, message, details = null) {
+                // Violations are now handled automatically by check_proctoring_api
+                // This function keeps local tracking for UI purposes only
+                console.log('Violation tracked:', { type, message, timestamp: new Date().toISOString() });
+            }
+            
+            handleCameraError(error) {
+                console.error('Camera error:', error);
+                
+                let errorMessage = 'Camera Error';
+                if (error.name === 'NotAllowedError') {
+                    errorMessage = 'Camera permission denied';
+                    this.updateStatus('Permission Denied', 'danger');
+                    this.showNotification('Camera permission was denied. Please allow camera access.', 'warning');
+                } else if (error.name === 'NotFoundError') {
+                    errorMessage = 'No camera found';
+                    this.updateStatus('No Camera', 'danger');
+                    this.showNotification('No camera detected on your device.', 'warning');
+                } else if (error.name === 'NotReadableError') {
+                    errorMessage = 'Camera in use';
+                    this.updateStatus('In Use', 'danger');
+                    this.showNotification('Camera is being used by another application.', 'warning');
+                } else {
+                    this.updateStatus('Error', 'danger');
+                    this.showNotification(`Camera error: ${error.message || 'Unknown error'}`, 'warning');
+                }
+                
+                // Fallback to simulation mode
+                this.startSimulationMode();
+            }
+            
+            startSimulationMode() {
+                console.log('🔄 Starting camera simulation mode');
+                
+                this.updateStatus('Simulation Mode', 'warning');
+                this.faceCount.textContent = '✅ 1 Face (Sim)';
+                this.faceCount.style.color = '#f59e0b';
+                this.headPosition.textContent = 'Center (Sim)';
+                this.headPosition.style.color = '#f59e0b';
+                this.examStatusText.textContent = 'Simulation';
+                this.examStatusText.style.color = '#f59e0b';
+                
+                // Update proctoring badge
+                document.getElementById('proctoringBadge').classList.add('active');
+                document.getElementById('proctoringBadge').innerHTML = '<i class="fas fa-check-circle"></i><span>Simulation Mode</span>';
+                
+                // Create simulated video feed
+                const canvas = document.createElement('canvas');
+                canvas.width = 640;
+                canvas.height = 480;
+                const ctx = canvas.getContext('2d');
+                
+                // Draw simulated camera feed
+                const drawSimulation = () => {
+                    ctx.fillStyle = '#000';
+                    ctx.fillRect(0, 0, 640, 480);
+                    
+                    // Draw face circle
+                    ctx.fillStyle = '#3b82f6';
+                    ctx.beginPath();
+                    ctx.arc(320, 240, 60, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw eyes
+                    ctx.fillStyle = '#ffffff';
+                    ctx.beginPath();
+                    ctx.arc(290, 220, 10, 0, Math.PI * 2);
+                    ctx.arc(350, 220, 10, 0, Math.PI * 2);
+                    ctx.fill();
+                    
+                    // Draw text
+                    ctx.fillStyle = '#ffffff';
+                    ctx.font = '20px Arial';
+                    ctx.textAlign = 'center';
+                    ctx.fillText('Camera Simulation', 320, 350);
+                    ctx.font = '16px Arial';
+                    ctx.fillText('Face detection simulated', 320, 380);
+                    
+                    // Update video feed
+                    const stream = canvas.captureStream(15);
+                    this.video.srcObject = stream;
+                };
+                
+                // Initial draw
+                drawSimulation();
+                
+                // Update simulation
+                setInterval(drawSimulation, 1000/15); // 15 FPS
+                
+                // Start face detection simulation
+                this.startFaceDetection();
+                
+                this.showNotification('Using camera simulation mode', 'info');
+            }
+            
+            showNotification(message, type = 'info') {
+                const notification = document.createElement('div');
+                notification.className = `custom-notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                setTimeout(() => {
+                    notification.style.animation = 'slideUp 0.3s ease';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+            
+            stop() {
+                if (this.detectionInterval) {
+                    clearInterval(this.detectionInterval);
+                }
+                
+                if (this.stream) {
+                    this.stream.getTracks().forEach(track => track.stop());
+                }
+                
+                this.cameraActive = false;
+                console.log('🛑 Proctoring system stopped');
+            }
+        }
+
+        // ===== AUTOMATIC FULLSCREEN CONTROLLER WITH AJAX =====
+        class AutomaticFullscreenController {
+            constructor() {
+                this.isFullscreen = false;
+                this.examStarted = false;
+                this.examFinished = false;
+                this.isSubmitting = false;  // Prevent duplicate submissions
+                this.autoFullscreenOverlay = document.getElementById('autoFullscreenOverlay');
+                this.fullscreenWarning = document.getElementById('fullscreenWarning');
+                this.examSecurityBanner = document.getElementById('examSecurityBanner');
+                this.timerElement = document.getElementById('timer');
+                this.timeDisplay = document.getElementById('timeDisplay');
+                this.submitBtn = document.getElementById('submitBtn');
+                this.loadingOverlay = document.getElementById('loadingOverlay');
+                this.examContainer = document.getElementById('examContainer');
+                
+                this.violationCount = 0;
+                this.maxViolations = 5;
+                this.tabSwitchCount = 0;
+                this.blurStartTime = null;
+                this.lastQuestionIndex = 0;
+                
+                this.totalTime = {{ remaining_seconds|default:"600" }};
+                this.timerInterval = null;
+                
+                // Initialize proctoring system
+                this.proctoringSystem = new SimpleProctoringSystem();
+                window.proctoringSystem = this.proctoringSystem;
+                
+                this.init();
+            }
+            
+            init() {
+                console.log('🚀 Automatic Fullscreen Controller Initializing...');
+                
+                // Hide exam content initially
+                document.querySelector('.container').style.display = 'none';
+                document.getElementById('examSecurityBanner').style.display = 'none';
+                document.getElementById('timer').style.display = 'none';
+                document.getElementById('proctoringWidget').style.display = 'none';
+                
+                // Set up event listeners
+                this.setupEventListeners();
+                
+                // Set theme from localStorage
+                this.setTheme();
+                
+                // Update progress bar
+                this.updateProgressBar();
+                
+                // Show fullscreen overlay immediately
+                this.showFullscreenOverlay();
+            }
+            
+            setupEventListeners() {
+                // Fullscreen buttons
+                document.getElementById('enableFullscreenNowBtn')?.addEventListener('click', () => this.enableFullscreenNow());
+                document.getElementById('enterFullscreenBtn')?.addEventListener('click', () => this.enableFullscreenNow());
+                document.getElementById('skipFullscreenBtn')?.addEventListener('click', () => this.skipFullscreen());
+                
+                // Theme toggle
+                document.addEventListener('click', (e) => {
+                    if (e.target.closest('#themeToggle')) {
+                        this.toggleTheme();
+                    }
+                });
+                
+                // Form submission
+                document.getElementById('questionForm')?.addEventListener('submit', (e) => this.handleSubmit(e));
+                
+                // Option selection
+                document.querySelectorAll('.option-input').forEach(input => {
+                    input.addEventListener('change', () => {
+                        // Only enable submit button if face is verified
+                        if (this.faceVerified) {
+                            this.submitBtn.disabled = false;
+                        } else {
+                            console.warn('⚠️ Cannot submit: Face verification required');
+                            this.submitBtn.disabled = true;
+                            this.submitBtn.title = 'Face verification required to submit answer';
+                        }
+                        // Add selected class
+                        document.querySelectorAll('.option-label').forEach(label => {
+                            label.classList.remove('selected');
+                        });
+                        if (input.nextElementSibling) {
+                            input.nextElementSibling.classList.add('selected');
+                        }
+                    });
+                });
+                
+                // Fullscreen change events
+                document.addEventListener('fullscreenchange', () => this.handleFullscreenChange());
+                document.addEventListener('webkitfullscreenchange', () => this.handleFullscreenChange());
+                document.addEventListener('mozfullscreenchange', () => this.handleFullscreenChange());
+                document.addEventListener('MSFullscreenChange', () => this.handleFullscreenChange());
+                
+                // Window focus events
+                window.addEventListener('blur', () => this.handleWindowBlur());
+                window.addEventListener('focus', () => this.handleWindowFocus());
+                document.addEventListener('visibilitychange', () => this.handleVisibilityChange());
+                
+                // Prevent context menu
+                document.addEventListener('contextmenu', (e) => {
+                    e.preventDefault();
+                    this.recordViolation('right_click');
+                    return false;
+                });
+                
+                // Prevent keyboard shortcuts
+                document.addEventListener('keydown', (e) => this.handleKeyDown(e));
+                
+                // Prevent copy/paste
+                document.addEventListener('copy', (e) => {
+                    e.preventDefault();
+                    this.recordViolation('copy_attempt');
+                    this.showNotification('Copying is disabled during exam', 'warning');
+                    return false;
+                });
+                
+                document.addEventListener('paste', (e) => {
+                    e.preventDefault();
+                    this.recordViolation('paste_attempt');
+                    this.showNotification('Pasting is disabled during exam', 'warning');
+                    return false;
+                });
+                
+                // Prevent drag/drop
+                document.addEventListener('dragstart', (e) => e.preventDefault());
+                document.addEventListener('drop', (e) => e.preventDefault());
+                
+                // Prevent PrintScreen
+                document.addEventListener('keydown', (e) => {
+                    if (e.code === 'PrintScreen') {
+                        e.preventDefault();
+                        this.recordViolation('screenshot_attempt');
+                        return false;
+                    }
+                });
+            }
+            
+            showFullscreenOverlay() {
+                console.log('🔍 Showing fullscreen overlay...');
+                
+                // Show fullscreen overlay
+                this.autoFullscreenOverlay.classList.remove('hidden');
+                
+                // Start countdown
+                let countdown = 5;
+                const countdownElement = document.getElementById('autoFullscreenCountdown');
+                const progressBar = document.getElementById('autoFullscreenProgressBar');
+                
+                const countdownInterval = setInterval(() => {
+                    countdown--;
+                    countdownElement.textContent = countdown;
+                    progressBar.style.width = `${((5 - countdown) / 5) * 100}%`;
+                    
+                    if (countdown <= 0) {
+                        clearInterval(countdownInterval);
+                        this.enableFullscreenNow();
+                    }
+                }, 1000);
+            }
+            
+            enableFullscreenNow() {
+                console.log('🔄 Attempting to enable fullscreen...');
+                
+                const element = document.documentElement;
+                
+                // Check if fullscreen is already active
+                if (this.isFullscreen) {
+                    console.log('✅ Already in fullscreen mode');
+                    return;
+                }
+                
+                // Try different fullscreen APIs
+                const requestFullscreen = element.requestFullscreen || 
+                                         element.mozRequestFullScreen || 
+                                         element.webkitRequestFullscreen || 
+                                         element.msRequestFullscreen;
+                
+                if (requestFullscreen) {
+                    requestFullscreen.call(element).then(() => {
+                        console.log('✅ Fullscreen enabled successfully');
+                    }).catch(err => {
+                        console.error('❌ Fullscreen error:', err);
+                        this.handleFullscreenError(err);
+                    });
+                } else {
+                    console.warn('Fullscreen API not supported');
+                    this.showNotification('Fullscreen not supported by your browser', 'warning');
+                    this.skipFullscreen();
+                }
+            }
+            
+            handleFullscreenChange() {
+                const isFullscreen = !!(
+                    document.fullscreenElement ||
+                    document.webkitFullscreenElement ||
+                    document.mozFullScreenElement ||
+                    document.msFullscreenElement
+                );
+                
+                this.isFullscreen = isFullscreen;
+                
+                if (isFullscreen) {
+                    console.log('✅ Entered fullscreen mode');
+                    document.body.classList.add('fullscreen-mode');
+                    this.autoFullscreenOverlay.classList.add('hidden');
+                    this.fullscreenWarning.style.display = 'none';
+                    this.updateFullscreenBadge('active');
+                    
+                    // Show exam content
+                    this.showExamContent();
+                    
+                    // Start exam if not already started
+                    if (!this.examStarted) {
+                        this.startExam();
+                    }
+                } else {
+                    console.log('⚠️ Exited fullscreen mode');
+                    document.body.classList.remove('fullscreen-mode');
+                    this.updateFullscreenBadge('warning');
+                    
+                    if (!this.examFinished) {
+                        this.fullscreenWarning.style.display = 'flex';
+                        this.recordViolation('fullscreen_exit');
+                        
+                        // Do not re-enter fullscreen, just warn
+                    }
+                }
+            }
+            
+            showExamContent() {
+                console.log('📱 Showing exam content...');
+                
+                // Show all exam content
+                document.querySelector('.container').style.display = 'block';
+                document.getElementById('examSecurityBanner').style.display = 'flex';
+                document.getElementById('timer').style.display = 'flex';
+                document.getElementById('proctoringWidget').style.display = 'block';
+                
+                // Add theme toggle button if not exists
+                if (!document.getElementById('themeToggle')) {
+                    const themeToggle = document.createElement('div');
+                    themeToggle.className = 'theme-toggle';
+                    themeToggle.id = 'themeToggle';
+                    themeToggle.innerHTML = `
+                        <button class="theme-btn">
+                            <i class="fas fa-moon"></i>
+                            <span>Switch to Light Mode</span>
+                        </button>
+                    `;
+                    document.body.appendChild(themeToggle);
+                }
+                
+                // Add exam mode indicator
+                if (!document.getElementById('examModeIndicator')) {
+                    const examIndicator = document.createElement('div');
+                    examIndicator.className = 'exam-mode-indicator';
+                    examIndicator.id = 'examModeIndicator';
+                    examIndicator.innerHTML = `
+                        <i class="fas fa-user-shield"></i>
+                        <span>Secure Exam Mode Active</span>
+                    `;
+                    document.body.appendChild(examIndicator);
+                }
+            }
+            
+            handleFullscreenError(error) {
+                console.error('Fullscreen failed:', error);
+                
+                let message = 'Failed to enter fullscreen mode';
+                if (error.name === 'NotAllowedError') {
+                    message = 'Fullscreen permission was denied. Please allow fullscreen.';
+                }
+                
+                {% comment %} this.showNotification(message, 'warning'); {% endcomment %}
+                
+                // Show a button to manually enable fullscreen
+                const overlay = document.getElementById('autoFullscreenOverlay');
+                if (overlay) {
+                    overlay.innerHTML = `
+                        <div class="auto-fullscreen-icon">
+                            <i class="fas fa-expand-arrows-alt"></i>
+                        </div>
+                        <h1 class="auto-fullscreen-title">Fullscreen Required</h1>
+                        <p class="auto-fullscreen-subtitle">
+                            ${message}<br>
+                            Please click the button below to enable fullscreen manually.
+                        </p>
+                        <div class="auto-fullscreen-instructions">
+                            <div class="instruction-item">
+                                <div class="instruction-icon">
+                                    <i class="fas fa-mouse-pointer"></i>
+                                </div>
+                                <div class="instruction-content">
+                                    <h4>Manual Fullscreen Required</h4>
+                                    <p>Click the button below to enter fullscreen mode</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="auto-fullscreen-actions">
+                            <button class="auto-fs-btn auto-fs-btn-primary" id="manualFullscreenBtn">
+                                <i class="fas fa-expand"></i>
+                                Click to Enable Fullscreen
+                            </button>
+                           
+                        </div>
+                    `;
+                    
+                    // Add event listeners for new buttons
+                    document.getElementById('manualFullscreenBtn').addEventListener('click', () => this.enableFullscreenNow());
+                    document.getElementById('continueWithoutFsBtn')?.addEventListener('click', () => this.skipFullscreen());
+                    
+                    // Auto-skip fullscreen after 30 seconds if user doesn't interact
+                    // This allows the exam to start even if fullscreen is blocked
+                    console.log('⏱️ Setting 30-second fallback timeout to skip fullscreen...');
+                    setTimeout(() => {
+                        if (!this.isFullscreen && !this.examStarted) {
+                            console.log('⏰ Timeout: Auto-skipping fullscreen requirement');
+                            this.skipFullscreen();
+                        }
+                    }, 30000);  // 30 seconds
+                }
+            }
+            
+            skipFullscreen() {
+                console.log('⚠️ Skipping fullscreen - security measures reduced');
+                this.autoFullscreenOverlay.classList.add('hidden');
+                this.showNotification('Continuing without fullscreen - security reduced', 'warning');
+                this.updateFullscreenBadge('danger');
+                
+                // Show exam content anyway
+                this.showExamContent();
+                this.startExam();
+            }
+            
+            async startExam() {
+                if (this.examStarted) return;
+                
+                console.log('🎓 Exam starting...');
+                this.examStarted = true;
+                
+                // Initialize monitoring session with backend
+                await this.initializeMonitoringSession();
+                
+                // Start timer
+                this.startTimer();
+                
+                // Start proctoring system
+                this.proctoringSystem.start();
+                
+                // Update security badges
+                this.updateTabLockBadge('active');
+                this.updateBrowserLockBadge('active');
+                this.updateProctoringBadge('active');
+                
+                // Enable security measures
+                this.enableSecurityMeasures();
+                
+                // Show success notification
+                this.showNotification('Exam started. Good luck!', 'success');
+
+                // load the first question immediately after start
+                this.loadNextQuestion();
+            }
+            
+            async initializeMonitoringSession() {
+                // Monitoring is now handled automatically by check_proctoring_api
+                // No separate initialization needed
+                console.log('✅ Exam monitoring active - proctoring checks enabled');
+            }
+            
+            startTimer() {
+                this.updateTimerDisplay();
+                
+                this.timerInterval = setInterval(() => {
+                    if (this.totalTime <= 0) {
+                        clearInterval(this.timerInterval);
+                        this.timeDisplay.textContent = '00:00';
+                        this.timerElement.classList.add('warning');
+                        this.autoSubmit();
+                        return;
+                    }
+                    
+                    this.totalTime--;
+                    this.updateTimerDisplay();
+                    
+                    // Warning when 5 minutes remaining
+                    if (this.totalTime === 300) {
+                        this.showNotification('5 minutes remaining!', 'warning');
+                        this.timerElement.classList.add('warning');
+                    }
+                }, 1000);
+            }
+            
+            updateTimerDisplay() {
+                const minutes = Math.floor(this.totalTime / 60);
+                const seconds = this.totalTime % 60;
+                this.timeDisplay.textContent = `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }
+            
+            autoSubmit() {
+                if (this.examFinished) return;
+                
+                console.log('⏰ Time up - auto submitting...');
+                this.showNotification('Time is up! Submitting your answers...', 'warning');
+                
+                // Disable submit button
+                this.submitBtn.disabled = true;
+                this.submitBtn.innerHTML = '<i class="fas fa-clock"></i> Time Expired';
+                
+                // Submit form
+                setTimeout(() => {
+                    document.getElementById('questionForm').submit();
+                }, 2000);
+            }
+            
+            async handleSubmit(e) {
+                e.preventDefault();
+                
+                // CRITICAL: Verify face before allowing submission
+                if (!this.faceVerified) {
+                    console.error('❌ Submission blocked: Face verification required');
+                    this.showNotification('❌ Face verification required to submit answer. Please ensure your face is detected and verified.', 'danger');
+                    return;
+                }
+                
+                // Prevent double submission
+                if (this.isSubmitting) {
+                    console.warn('⚠️ Already submitting - skipping duplicate request');
+                    return;
+                }
+                this.isSubmitting = true;
+                
+                const form = document.getElementById('questionForm');
+                const formData = new FormData(form);
+                
+                // Check if answer is selected
+                const selectedOption = document.querySelector('input[name="answer"]:checked');
+                if (!selectedOption) {
+                    this.showNotification('Please select an answer before submitting!', 'warning');
+                    this.isSubmitting = false;
+                    return;
+                }
+                
+                // Disable button during submission
+                const originalBtnText = this.submitBtn.innerHTML;
+                this.submitBtn.disabled = true;
+                this.submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Submitting...';
+                
+                try {
+                    // Add AJAX header
+                    const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]').value;
+                    const currentQuestionNum = parseInt(document.getElementById('questionIndex')?.value || '0');
+                    
+                    const response = await fetch(form.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    const result = await response.json();
+                    console.log(`📤 Q${currentQuestionNum} submitted, response:`, result);
+                    
+                    if (result.completed) {
+                        // Exam completed
+                        this.showNotification(result.message, 'success');
+                        this.examFinished = true;
+                        
+                        // Exit fullscreen automatically
+                        if (this.isFullscreen) {
+                            const exitFullscreen = document.exitFullscreen || 
+                                                  document.mozCancelFullScreen || 
+                                                  document.webkitExitFullscreen || 
+                                                  document.msExitFullscreen;
+                            if (exitFullscreen) {
+                                exitFullscreen.call(document);
+                            }
+                        }
+                        
+                        // Clean up
+                        if (this.timerInterval) {
+                            clearInterval(this.timerInterval);
+                        }
+                        if (this.proctoringSystem) {
+                            this.proctoringSystem.stop();
+                        }
+                        
+                        setTimeout(() => {
+                            window.location.href = '/student_home';
+                        }, 1500);
+                        
+                    } else if (result.success) {
+                        // Answer submitted successfully
+                        this.showNotification('✅ Answer submitted!', 'success');
+                        
+                        // Update current count from server's response
+                        if (result.current_count !== undefined) {
+                            const newCount = parseInt(result.current_count);
+                            document.getElementById('questionIndex').value = newCount;
+                            document.getElementById('currentQuestion').textContent = newCount;
+                            
+                            const totalQuestions = parseInt(document.getElementById('totalQuestions')?.value || 10);
+                            console.log(`✅ Progress: Q${currentQuestionNum} submitted -> Next should be Q${newCount}/${totalQuestions}`);
+                            
+                            // Check if this might be the last question
+                            if (newCount > totalQuestions) {
+                                console.log('🎉 All questions completed!');
+                                this.showNotification('All questions completed! Exam finished.', 'success');
+                                this.examFinished = true;
+                                
+                                // Clean up
+                                if (this.timerInterval) {
+                                    clearInterval(this.timerInterval);
+                                }
+                                if (this.proctoringSystem) {
+                                    this.proctoringSystem.stop();
+                                }
+                                
+                                setTimeout(() => {
+                                    window.location.href = '/student_home';
+                                }, 1500);
+                                this.isSubmitting = false;
+                                return;
+                            }
+                        }
+                        
+                        // Load next question after a short delay
+                        setTimeout(() => {
+                            this.isSubmitting = false;
+                            this.loadNextQuestion();
+                        }, 800);
+                        
+                    } else if (result.error) {
+                        throw new Error(result.error);
+                    } else {
+                        throw new Error('Invalid response format');
+                    }
+                    
+                } catch (error) {
+                    console.error('Submission error:', error);
+                    this.showNotification('Submission failed. Please try again.', 'danger');
+                    this.submitBtn.disabled = false;
+                    this.submitBtn.innerHTML = originalBtnText;
+                    this.isSubmitting = false;
+                }
+            }
+            
+            async loadNextQuestion() {
+                try {
+                    // Show loading overlay
+                    // this.loadingOverlay.classList.add('active');
+                    
+                    // Get current test ID
+                    const testId = this.getTestId();
+                    if (!testId) {
+                        throw new Error('Test ID not found');
+                    }
+                    
+                    // Fetch next question via AJAX
+                    const response = await fetch(`/view_sample_question/${testId}`, {
+                        headers: {
+                            'X-Requested-With': 'XMLHttpRequest'
+                        }
+                    });
+                    
+                    if (!response.ok) {
+                        if (response.status === 404) {
+                            // No more questions available, exam completed
+                            this.showNotification('Exam completed successfully!', 'success');
+                            this.examFinished = true;
+                            
+                            // Clean up
+                            if (this.timerInterval) {
+                                clearInterval(this.timerInterval);
+                            }
+                            if (this.proctoringSystem) {
+                                this.proctoringSystem.stop();
+                            }
+                            
+                            setTimeout(() => {
+                                window.location.href = '/student_home';
+                            }, 1500);
+                            return;
+                        } else {
+                            throw new Error(`HTTP ${response.status}`);
+                        }
+                    }
+                    
+                    const html = await response.text();
+                    
+                    // Parse the HTML to extract question data
+                    const parser = new DOMParser();
+                    const doc = parser.parseFromString(html, 'text/html');
+                    
+                    // Extract question data from the parsed HTML
+                    const questionText = doc.querySelector('.question-text')?.textContent;
+                    const options = Array.from(doc.querySelectorAll('.option-text')).map(el => el.textContent);
+                    const questionId = doc.querySelector('#questionForm')?.getAttribute('data-question-id');
+                    const formAction = doc.querySelector('#questionForm')?.getAttribute('action');
+                    const selectedAnswer = doc.querySelector('#selected_answer')?.value;
+                    const currentCount = parseInt(doc.querySelector('#questionIndex')?.value || '1');
+                    const totalQuestionsFromUI = parseInt(doc.querySelector('#totalQuestions')?.value || '10');
+                    
+                    console.log(`📝 Question loaded: ${currentCount}/${totalQuestionsFromUI}`);
+                    
+                    // If we received a duplicate or stale question index, do NOT treat it as completion.
+                    // This can happen due to timing between AJAX submits and question fetches.
+                    if (currentCount <= this.lastQuestionIndex && this.lastQuestionIndex > 0) {
+                        console.warn('Received duplicate/stale question index; updating UI without finishing exam');
+                        // continue and update the UI with the received question instead of ending the exam
+                    }
+                    
+                    if (!questionText || options.length !== 4 || !questionId) {
+                        console.error('Invalid question data:', { questionText, optionsLen: options.length, questionId });
+                        throw new Error('Invalid question data received');
+                    }
+                    
+                    // Update the DOM with new question
+                    this.updateQuestion({
+                        question: questionText,
+                        options: options,
+                        questionId: questionId,
+                        formAction: formAction,
+                        selectedAnswer: selectedAnswer,
+                        currentCount: currentCount
+                    });
+                    
+                    // Hide loading overlay
+                    // this.loadingOverlay.classList.remove('active');
+                    
+                    // Show success notification
+                    this.showNotification('Next question loaded!', 'success');
+                    
+                } catch (error) {
+                    console.error('Error loading next question:', error);
+                    this.showNotification('Error loading next question. Please try again.', 'danger');
+                    this.isSubmitting = false;  // Reset flag on error
+                    
+                    // Hide loading overlay
+                    // this.loadingOverlay.classList.remove('active');
+                    
+                    // Do not reload, just show error
+                }
+            }
+            
+            updateQuestion(data) {
+                // Update question text
+                document.getElementById('questionText').textContent = data.question;
+                
+                // Update options
+                const optionLabels = document.querySelectorAll('.option-text');
+                const optionInputs = document.querySelectorAll('.option-input');
+                
+                optionLabels.forEach((label, index) => {
+                    if (data.options[index]) {
+                        label.textContent = data.options[index];
+                    }
+                });
+                
+                optionInputs.forEach((input, index) => {
+                    if (data.options[index]) {
+                        input.value = data.options[index];
+                        // Clear selection
+                        input.checked = false;
+                    }
+                });
+                
+                // Update form action and question ID
+                const form = document.getElementById('questionForm');
+                if (data.formAction) {
+                    form.action = data.formAction;
+                }
+                if (data.questionId) {
+                    form.setAttribute('data-question-id', data.questionId);
+                }
+                
+                // Update selected answer
+                const selectedAnswerInput = document.getElementById('selected_answer');
+                if (selectedAnswerInput && data.selectedAnswer) {
+                    selectedAnswerInput.value = data.selectedAnswer;
+                }
+                
+                // Update question index
+                if (data.currentCount) {
+                    document.getElementById('questionIndex').value = data.currentCount;
+                    document.getElementById('currentQuestion').textContent = data.currentCount;
+                    document.getElementById('progressValue').innerHTML = `${data.currentCount} <span>/ {{ request.session.tq }}</span>`;
+                    
+                    // Update progress bar
+                    this.updateProgressBar();
+                }
+                
+                // Reset form
+                form.reset();
+                
+                // Disable submit button
+                this.submitBtn.disabled = true;
+                this.submitBtn.innerHTML = '<i class="fas fa-paper-plane"></i> Submit Answer';
+                
+                // Reattach event listeners
+                this.reinitializeEventListeners();
+                
+                // Ensure fullscreen is maintained after question update
+                if (!this.isFullscreen && this.examStarted && !this.examFinished) {
+                    this.enableFullscreenNow();
+                }
+                
+                // Update last question index
+                if (data.currentCount) {
+                    this.lastQuestionIndex = data.currentCount;
+                    
+                    // Get total questions from DOM
+                    const totalQuestions = parseInt(document.getElementById('totalQuestions')?.value || 10);
+                    console.log(`✅ Question ${data.currentCount} loaded (${data.currentCount}/${totalQuestions})`);
+                    
+                    // Log progress
+                    if (data.currentCount >= totalQuestions) {
+                        console.log(`🎉 Approaching final question: ${data.currentCount}/${totalQuestions}`);
+                    }
+                }
+            }
+            
+            reinitializeEventListeners() {
+                // Reattach option change events
+                document.querySelectorAll('.option-input').forEach(input => {
+                    input.addEventListener('change', () => {
+                        this.submitBtn.disabled = false;
+                        document.querySelectorAll('.option-label').forEach(label => {
+                            label.classList.remove('selected');
+                        });
+                        if (input.nextElementSibling) {
+                            input.nextElementSibling.classList.add('selected');
+                        }
+                    });
+                });
+                
+                // Reattach form submit
+                const form = document.getElementById('questionForm');
+                form.removeEventListener('submit', this.handleSubmit);
+                form.addEventListener('submit', (e) => this.handleSubmit(e));
+            }
+            
+            updateProgressBar() {
+                const currentQuestion = parseInt(document.getElementById('currentQuestion').textContent || '1');
+                const totalQuestions = parseInt('{{ request.session.tq }}') || 10;
+                const percentage = (currentQuestion / totalQuestions) * 100;
+                const progressFill = document.getElementById('progressFill');
+                if (progressFill) {
+                    progressFill.style.width = `${percentage}%`;
+                }
+            }
+            
+            getTestId() {
+                // Try to get test ID from URL
+                const urlMatch = window.location.pathname.match(/view_sample_question\/(\d+)/);
+                if (urlMatch && urlMatch[1]) {
+                    return urlMatch[1];
+                }
+                
+                // Fallback to session testid
+                return {{ testid|default:"0" }};
+            }
+            
+            handleWindowBlur() {
+                if (!this.examStarted || this.examFinished) return;
+                
+                this.blurStartTime = Date.now();
+                this.updateTabLockBadge('warning');
+            }
+            
+            handleWindowFocus() {
+                if (!this.examStarted || this.examFinished) return;
+                
+                if (this.blurStartTime) {
+                    const blurDuration = Date.now() - this.blurStartTime;
+                    if (blurDuration > 1000) {
+                        this.tabSwitchCount++;
+                        this.recordViolation('window_switch');
+                    }
+                    this.blurStartTime = null;
+                }
+                
+                this.updateTabLockBadge('active');
+            }
+            
+            handleVisibilityChange() {
+                if (document.hidden) {
+                    if (this.examStarted && !this.examFinished) {
+                        this.recordViolation('tab_hidden');
+                    }
+                }
+            }
+            
+            handleKeyDown(e) {
+                // Handle ESC key - mark violation and exit exam immediately
+                if (e.key === 'Escape' || e.key === 'Esc') {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    this.recordViolation('escape_key_pressed', 'ESC key pressed during exam');
+                    this.showNotification('ESC key is not allowed during exam. Exam will be terminated.', 'danger');
+                    
+                    // Exit exam immediately
+                    setTimeout(() => {
+                        this.terminateExam('ESC key pressed - exam terminated');
+                    }, 1000);
+                    return false;
+                }
+                
+                // Block problematic shortcuts
+                const blockedCombinations = [
+                    { key: 'n', ctrl: true },
+                    { key: 't', ctrl: true },
+                    { key: 'w', ctrl: true },
+                    { key: 'r', ctrl: true },
+                    { key: 'p', ctrl: true },
+                    { key: 's', ctrl: true },
+                    { key: 'f', ctrl: true },
+                    { key: 'f5', ctrl: false },
+                    { key: 'f11', ctrl: false },
+                    { key: 'f12', ctrl: false },
+                    { key: 'i', ctrl: true, shift: true },
+                    { key: 'j', ctrl: true, shift: true },
+                    { key: 'c', ctrl: true, shift: true }
+                ];
+                
+                for (const combo of blockedCombinations) {
+                    const keyMatch = combo.key === e.key.toLowerCase();
+                    const ctrlMatch = !combo.ctrl || e.ctrlKey || e.metaKey;
+                    const shiftMatch = !combo.shift || e.shiftKey;
+                    
+                    if (keyMatch && ctrlMatch && shiftMatch) {
+                        e.preventDefault();
+                        e.stopPropagation();
+                        this.recordViolation('keyboard_shortcut', e.key);
+                        this.showNotification(`Shortcut ${e.key} is disabled`, 'warning');
+                        return false;
+                    }
+                }
+                
+                // Allow number keys for options (1-4 for A-D)
+                if (e.key >= '1' && e.key <= '4') {
+                    const index = parseInt(e.key) - 1;
+                    const optionInputs = document.querySelectorAll('.option-input');
+                    if (optionInputs[index]) {
+                        optionInputs[index].checked = true;
+                        optionInputs[index].dispatchEvent(new Event('change'));
+                    }
+                }
+                
+                // Allow Enter for submission
+                if (e.key === 'Enter' && !this.submitBtn.disabled) {
+                    e.preventDefault();
+                    this.submitBtn.click();
+                }
+                
+                // Allow theme toggle with Ctrl+T (override)
+                if (e.key === 't' && (e.ctrlKey || e.metaKey)) {
+                    e.preventDefault();
+                    this.toggleTheme();
+                }
+            }
+            
+            recordViolation(type, details = '') {
+                this.violationCount++;
+                
+                console.warn(`🚨 Security Violation #${this.violationCount}: ${type}`, details);
+                
+                // Send violation to backend immediately
+                this.sendViolationToBackend(type, details);
+                
+                // Update browser lock badge
+                const badge = document.getElementById('browserLockBadge');
+                if (badge) {
+                    if (this.violationCount === 0) {
+                        badge.innerHTML = '<i class="fas fa-check-circle"></i><span>No Violations</span>';
+                    } else if (this.violationCount < 3) {
+                        badge.innerHTML = `<i class="fas fa-exclamation-circle"></i><span>${this.violationCount} Violations</span>`;
+                        badge.classList.remove('active');
+                        badge.classList.add('warning');
+                    } else {
+                        badge.innerHTML = '<i class="fas fa-times-circle"></i><span>High Risk</span>';
+                        badge.classList.remove('active');
+                        badge.classList.add('warning');
+                    }
+                }
+                
+                // Check max violations
+                if (this.violationCount >= this.maxViolations) {
+                    this.handleMaxViolations();
+                }
+            }
+            
+            sendViolationToBackend(violationType, details) {
+                // Send security violation to backend with retry logic
+                const csrfToken = document.querySelector('[name=csrfmiddlewaretoken]')?.value || '';
+                const maxRetries = 3;
+                const retryDelay = 1000; // Start with 1 second
+                
+                // Resolve candidate ID with fallbacks (template var, global proctoring system, DOM hidden input)
+                let cid = this.candidateId || 0;
+                try {
+                    if ((!cid || cid === 0) && window.proctoringSystem && window.proctoringSystem.candidateId) {
+                        cid = window.proctoringSystem.candidateId;
+                    }
+                } catch(e){}
+                try {
+                    if ((!cid || cid === 0)) {
+                        const hidden = document.querySelector('input[name="candidate_id"]') || document.getElementById('candidate_id');
+                        if (hidden) cid = parseInt(hidden.value) || cid;
+                    }
+                } catch(e){}
+                try {
+                    if ((!cid || cid === 0)) {
+                        const container = document.getElementById('examContainer');
+                        if (container && container.dataset && container.dataset.candidateId) {
+                            cid = parseInt(container.dataset.candidateId) || cid;
+                        }
+                    }
+                } catch(e){}
+
+                if (!cid || cid === 0) {
+                    console.error(`❌ Cannot send ${violationType} violation: candidateId is invalid (${cid})`);
+                    return;
+                }
+
+                const payload = {
+                    candidate_id: cid,
+                    violation_type: violationType,
+                    violation_message: details || `${violationType} security violation detected`
+                };
+                
+                console.log(`📤 Sending ${violationType} violation with payload:`, payload);
+                
+                const sendWithRetry = (retryCount = 0) => {
+                    fetch('/check_proctoring_api', {
+                        method: 'POST',
+                        headers: {
+                            'X-CSRFToken': csrfToken,
+                            'Content-Type': 'application/json',
+                        },
+                        body: JSON.stringify(payload)
+                    })
+                    .then(response => {
+                        if (response.ok) {
+                            console.log(`✅ ${violationType} violation sent to backend`);
+                        } else {
+                            throw new Error(`Server returned ${response.status}`);
+                        }
+                    })
+                    .catch(error => {
+                        if (retryCount < maxRetries) {
+                            const delay = retryDelay * Math.pow(2, retryCount); // Exponential backoff
+                            console.warn(`⚠️ Retry ${retryCount + 1}/${maxRetries} for ${violationType} violation in ${delay}ms`);
+                            setTimeout(() => sendWithRetry(retryCount + 1), delay);
+                        } else {
+                            console.error(`❌ Failed to send ${violationType} violation after ${maxRetries} retries:`, error);
+                        }
+                    });
+                };
+                
+                sendWithRetry();
+            }
+            
+            handleMaxViolations() {
+                console.error('🚨 MAXIMUM VIOLATIONS REACHED');
+                
+                // Show termination message
+                this.showNotification('Maximum violations reached. Exam terminated.', 'danger');
+                
+                // Disable everything
+                this.examFinished = true;
+                this.submitBtn.disabled = true;
+                this.submitBtn.innerHTML = '<i class="fas fa-ban"></i> Exam Terminated';
+                
+                clearInterval(this.timerInterval);
+                
+                // Stop proctoring
+                if (this.proctoringSystem) {
+                    this.proctoringSystem.stop();
+                }
+                
+                // Redirect after delay
+                setTimeout(() => {
+                    window.location.href = '/exam-terminated/';
+                }, 3000);
+            }
+            
+            terminateExam(reason = 'Exam terminated by student') {
+                console.error(`🚨 EXAM TERMINATED: ${reason}`);
+                
+                // Record the termination in console
+                this.showNotification(`Exam Terminated: ${reason}`, 'danger');
+                
+                // Disable everything
+                this.examFinished = true;
+                this.submitBtn.disabled = true;
+                this.submitBtn.innerHTML = '<i class="fas fa-ban"></i> Exam Terminated';
+                
+                clearInterval(this.timerInterval);
+                
+                // Stop proctoring
+                if (this.proctoringSystem) {
+                    this.proctoringSystem.stop();
+                }
+                
+                // Exit fullscreen if active
+                if (this.isFullscreen) {
+                    const exitFullscreen = document.exitFullscreen || 
+                                          document.mozCancelFullScreen || 
+                                          document.webkitExitFullscreen || 
+                                          document.msExitFullscreen;
+                    if (exitFullscreen) {
+                        exitFullscreen.call(document);
+                    }
+                }
+                
+                // Redirect to exam terminated page
+                setTimeout(() => {
+                    window.location.href = '/exam-terminated/';
+                }, 2000);
+            }
+            
+            updateFullscreenBadge(status) {
+                const badge = document.getElementById('fullscreenBadge');
+                if (!badge) return;
+                
+                badge.className = 'security-badge';
+                badge.classList.add(status);
+                
+                if (status === 'active') {
+                    badge.innerHTML = '<i class="fas fa-check-circle"></i><span>Fullscreen</span>';
+                } else if (status === 'warning') {
+                    badge.innerHTML = '<i class="fas fa-exclamation-triangle"></i><span>Fullscreen Lost</span>';
+                } else {
+                    badge.innerHTML = '<i class="fas fa-times-circle"></i><span>Fullscreen Off</span>';
+                }
+            }
+            
+            updateTabLockBadge(status) {
+                const badge = document.getElementById('tabLockBadge');
+                if (!badge) return;
+                
+                badge.className = 'security-badge';
+                badge.classList.add(status);
+            }
+            
+            updateBrowserLockBadge(status) {
+                const badge = document.getElementById('browserLockBadge');
+                if (!badge) return;
+                
+                badge.className = 'security-badge';
+                badge.classList.add(status);
+            }
+            
+            updateProctoringBadge(status) {
+                const badge = document.getElementById('proctoringBadge');
+                if (!badge) return;
+                
+                badge.className = 'security-badge';
+                badge.classList.add(status);
+            }
+            
+            enableSecurityMeasures() {
+                // Disable back button
+                history.pushState(null, null, window.location.href);
+                window.addEventListener('popstate', () => {
+                    history.pushState(null, null, window.location.href);
+                    this.recordViolation('back_button');
+                });
+                
+                // Prevent new windows
+                window.open = function() {
+                    console.warn('Blocked window.open');
+                    return null;
+                };
+            }
+            
+            setTheme() {
+                const savedTheme = localStorage.getItem('exam_theme') || 'dark';
+                if (savedTheme === 'light') {
+                    document.body.classList.add('light-mode');
+                    const themeBtn = document.getElementById('themeToggle');
+                    if (themeBtn) {
+                        themeBtn.querySelector('.theme-btn').innerHTML = '<i class="fas fa-sun"></i><span>Switch to Dark Mode</span>';
+                    }
+                }
+            }
+            
+            toggleTheme() {
+                const themeBtn = document.getElementById('themeToggle');
+                if (!themeBtn) return;
+                
+                const btn = themeBtn.querySelector('.theme-btn');
+                
+                if (document.body.classList.contains('light-mode')) {
+                    document.body.classList.remove('light-mode');
+                    btn.innerHTML = '<i class="fas fa-moon"></i><span>Switch to Light Mode</span>';
+                    localStorage.setItem('exam_theme', 'dark');
+                } else {
+                    document.body.classList.add('light-mode');
+                    btn.innerHTML = '<i class="fas fa-sun"></i><span>Switch to Dark Mode</span>';
+                    localStorage.setItem('exam_theme', 'light');
+                }
+            }
+            
+            showNotification(message, type = 'info') {
+                // Remove existing notification
+                const existing = document.querySelector('.custom-notification');
+                if (existing) existing.remove();
+                
+                // Create notification
+                const notification = document.createElement('div');
+                notification.className = `custom-notification ${type}`;
+                notification.innerHTML = `
+                    <i class="fas fa-${type === 'success' ? 'check-circle' : type === 'warning' ? 'exclamation-triangle' : 'info-circle'}"></i>
+                    <span>${message}</span>
+                `;
+                
+                document.body.appendChild(notification);
+                
+                // Auto remove after 3 seconds
+                setTimeout(() => {
+                    notification.style.opacity = '0';
+                    notification.style.transform = 'translateX(-50%) translateY(-20px)';
+                    setTimeout(() => notification.remove(), 300);
+                }, 3000);
+            }
+            
+            cleanup() {
+                // Cleanup intervals
+                if (this.timerInterval) {
+                    clearInterval(this.timerInterval);
+                }
+                
+                // Stop proctoring
+                if (this.proctoringSystem) {
+                    this.proctoringSystem.stop();
+                }
+                
+                // Exit fullscreen if still in it
+                if (this.isFullscreen) {
+                    const exitFullscreen = document.exitFullscreen || 
+                                          document.mozCancelFullScreen || 
+                                          document.webkitExitFullscreen || 
+                                          document.msExitFullscreen;
+                    if (exitFullscreen) {
+                        exitFullscreen.call(document);
+                    }
+                }
+                
+                console.log('🧹 Automatic fullscreen controller cleaned up');
+            }
+        }
+
+        // ===== INITIALIZE EVERYTHING =====
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialize the automatic fullscreen controller
+            window.autoFullscreenController = new AutomaticFullscreenController();
+            
+            // Cleanup on page unload
+            window.addEventListener('beforeunload', (e) => {
+                // Cleanup
+                if (window.autoFullscreenController) {
+                    window.autoFullscreenController.cleanup();
+                }
+            });
+        });
+
+        // Prevent going back to this page after form submission
+        if (window.history && window.history.pushState) {
+            // Add current page to history
+        window.history.pushState(null, null, window.location.href);
+        // Listen for back/forward navigation
+        window.onpopstate = function(event) {
+            //Redirect to /rtohome when back button is pressed
+        window.location.href = '/student_home'; };
+        }
+    </script>
+    </script>
+    <script>
+    // Prevent going back to this page after form submission
+    if (window.history && window.history.pushState) {
+        // Add current page to history
+    window.history.pushState(null, null, window.location.href);
+    // Listen for back/forward navigation
+    window.onpopstate = function(event) {
+        //Redirect to /rtohome when back button is pressed
+    window.location.href = '/student_home'; };
+    }
+</script>
+</body>
+</html>
